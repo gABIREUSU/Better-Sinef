@@ -2,30 +2,64 @@
   "manifest_version": 3,
   "name": "Better Sinef",
   "version": "0.3.0",
-  "description": "Interface nova, responsiva e com tema claro/escuro para o SINEF (FUMEC). Só troca o visual: tudo continua rodando no sistema original.",
+  "description": "Interface nova, responsiva e com tema escuro para o SINEF da FUMEC. Projeto não oficial: só muda o visual.",
+  "homepage_url": "https://github.com/gABIREUSU/Better-Sinef",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "content_scripts": [
     {
-      "matches": ["https://sinef.fumec.br/sinef/*", "https://sinef.fumec.br/jsp/*", "https://sinef.fumec.br/loginServlet*"],
-      "js": ["src/early.js"],
-      "css": ["src/style.css"],
+      "matches": [
+        "https://sinef.fumec.br/sinef/*",
+        "https://sinef.fumec.br/jsp/*",
+        "https://sinef.fumec.br/loginServlet*"
+      ],
+      "js": [
+        "src/early.js"
+      ],
+      "css": [
+        "src/style.css"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://sinef.fumec.br/sinef/*", "https://sinef.fumec.br/jsp/*", "https://sinef.fumec.br/loginServlet*"],
-      "js": ["src/icons.js", "src/main.js", "dev/hot-reload.js"],
+      "matches": [
+        "https://sinef.fumec.br/sinef/*",
+        "https://sinef.fumec.br/jsp/*",
+        "https://sinef.fumec.br/loginServlet*"
+      ],
+      "js": [
+        "src/icons.js",
+        "src/main.js",
+        "dev/hot-reload.js"
+      ],
       "run_at": "document_end"
     }
   ],
   "background": {
     "service_worker": "dev/service-worker.js",
-    "scripts": ["dev/service-worker.js"]
+    "scripts": [
+      "dev/service-worker.js"
+    ]
   },
-  "permissions": ["storage"],
-  "host_permissions": ["https://sinef.fumec.br/*"],
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://sinef.fumec.br/*"
+  ],
   "web_accessible_resources": [
     {
-      "resources": ["src/*", "manifest.json"],
-      "matches": ["https://sinef.fumec.br/*"]
+      "resources": [
+        "src/*",
+        "manifest.json"
+      ],
+      "matches": [
+        "https://sinef.fumec.br/*"
+      ]
     }
   ],
   "browser_specific_settings": {

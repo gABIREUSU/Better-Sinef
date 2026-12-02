@@ -57,7 +57,7 @@
   const titleCase = (s) =>
     s.toLowerCase().split(' ').map((w, i) =>
       i && SMALL_WORDS.has(w) ? w : w.replace(/\p{L}/u, (c) => c.toUpperCase())
-    ).join(' ');
+    ).join(' ').replace(/\((\p{L})/gu, (m, c) => '(' + c.toUpperCase());
 
   const decodeHtml = (s) => (s ? txt(new DOMParser().parseFromString(s, 'text/html').body) : '');
 
@@ -763,7 +763,11 @@
     const head = el('div', { class: 'bs-pagehead', 'data-bsui': '' },
       el('h1', {}, titleCell ? txt(titleCell) : (current ? current.label : 'SINEF')));
     const help = $('img[onclick*="showHelper"]');
-    if (help) { help.dataset.bs = 'help'; help.title = 'Ajuda'; head.append(help); }
+    if (help) {
+      // O ícone antigo (livrinho colorido) vira um botão no estilo novo que aciona o original.
+      help.dataset.bsHide = '';
+      head.append(help, el('button', { type: 'button', class: 'bs-help-btn', title: 'Ajuda desta tela', 'aria-label': 'Ajuda desta tela', onclick() { help.click(); } }, icon('circle-help')));
+    }
     main.append(head);
 
     // Mensagens do servidor (erros de validação, confirmações...)

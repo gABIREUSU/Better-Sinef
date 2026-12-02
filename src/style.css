@@ -353,10 +353,12 @@ html.bs .bs-main img { max-width: 100%; }
 html.bs .bs-pagehead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 22px; }
 html.bs .bs-pagehead h1 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--bs-text); }
 html.bs .bs-pagehead .bs-sub { flex-basis: 100%; margin: 0; color: var(--bs-muted); }
-html.bs [data-bs="help"] {
-  float: none !important; width: 28px; height: 28px; padding: 6px; border-radius: 50%;
-  background: var(--bs-surface-2) !important; cursor: pointer;
+html.bs .bs-help-btn {
+  display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--bs-surface-2); color: var(--bs-muted); cursor: pointer;
 }
+html.bs .bs-help-btn:hover { background: var(--bs-accent-soft); color: var(--bs-accent); }
+html.bs .bs-help-btn .bs-i { width: 19px; height: 19px; }
 
 /* =========================================================================
    CONTEÚDO ORIGINAL DO SINEF (dentro de .bs-main)
@@ -744,7 +746,7 @@ html.bs .bs-banner-kicker {
 }
 html.bs .bs-banner-kicker .bs-i { width: 15px; height: 15px; }
 html.bs .bs-banner h2 { margin: 4px 0 2px !important; font-size: 20px; line-height: 1.25; font-weight: 700; color: #fff !important; }
-html.bs .bs-banner p { margin: 0 !important; opacity: .85; font-size: 14px; }
+html.bs .bs-banner p { margin: 0 !important; color: rgba(255, 255, 255, .85) !important; font: 14px var(--bs-font) !important; }
 html.bs .bs-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 html.bs .bs-btn-light { background: #fff; color: var(--bs-brand) !important; flex: 0 0 auto; }
 html.bs .bs-btn-light:hover { background: var(--bs-lime); color: var(--bs-brand-deep) !important; }
@@ -861,3 +863,6 @@ html.bs .bs-spin { animation: bs-spin 1s linear infinite; }
   html.bs .bs-auth-card { margin: 0; padding-top: 28px; }
 }
 html.bs .bs-auth-help-group li b { font-weight: 700 !important; color: var(--bs-accent); }
+/* títulos dos avisos vêm como <font><u><b>: vira um título limpo, sem o sublinhado torto */
+html.bs .bs-aviso u { text-decoration: none !important; }
+html.bs .bs-aviso u b, html.bs .bs-aviso b u { display: inline-block; margin-bottom: 4px; font-size: 15px; font-weight: 700; color: var(--bs-text) !important; }
