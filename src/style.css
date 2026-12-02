@@ -866,3 +866,20 @@ html.bs .bs-auth-help-group li b { font-weight: 700 !important; color: var(--bs-
 /* títulos dos avisos vêm como <font><u><b>: vira um título limpo, sem o sublinhado torto */
 html.bs .bs-aviso u { text-decoration: none !important; }
 html.bs .bs-aviso u b, html.bs .bs-aviso b u { display: inline-block; margin-bottom: 4px; font-size: 15px; font-weight: 700; color: var(--bs-text) !important; }
+
+/* ------------------------------------- avisos que o SINEF dava em alert() no login */
+html.bs .bs-notice {
+  display: flex; align-items: flex-start; gap: 12px; margin: 0 0 24px; padding: 14px 16px;
+  border: 1px solid var(--bs-border); border-left: 4px solid var(--bs-accent); border-radius: var(--bs-radius);
+  background: var(--bs-surface); box-shadow: var(--bs-shadow);
+}
+html.bs .bs-notice > .bs-i { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--bs-accent); }
+html.bs .bs-notice-text { flex: 1; min-width: 0; font-size: 14.5px; color: var(--bs-text); }
+html.bs .bs-notice-text b { display: block; margin-bottom: 2px; font-weight: 700; }
+html.bs .bs-notice-text p { margin: 0 !important; white-space: pre-line; overflow-wrap: anywhere; }
+html.bs .bs-notice-x {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin: -4px -6px 0 0;
+  border: 0; border-radius: 6px; background: transparent; color: var(--bs-muted); cursor: pointer;
+}
+html.bs .bs-notice-x:hover { background: var(--bs-surface-2); color: var(--bs-text); }
+html.bs .bs-notice-x .bs-i { width: 17px; height: 17px; }

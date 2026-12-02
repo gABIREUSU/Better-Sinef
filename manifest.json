@@ -37,6 +37,17 @@
         "dev/hot-reload.js"
       ],
       "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://sinef.fumec.br/sinef/pub/*",
+        "https://sinef.fumec.br/loginServlet*"
+      ],
+      "js": [
+        "src/login-alert.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ],
   "background": {
@@ -65,7 +76,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "better-sinef@local",
-      "strict_min_version": "121.0"
+      "strict_min_version": "128.0"
     }
   }
 }

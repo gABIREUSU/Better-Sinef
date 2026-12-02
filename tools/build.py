@@ -23,6 +23,7 @@ DIST = ROOT / "dist"
 # O que vai no pacote (além do manifest gerado).
 INCLUDE = [
     "src/early.js",
+    "src/login-alert.js",
     "src/icons.js",
     "src/main.js",
     "src/style.css",

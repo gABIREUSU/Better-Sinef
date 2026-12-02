@@ -71,6 +71,7 @@ better-sinef/
 ├─ manifest.json          manifest de desenvolvimento
 ├─ src/                   o produto (sem API de extensão: dá pra portar pra userscript/app)
 │  ├─ early.js            roda antes da página: liga o CSS e o tema, evita o "flash" da UI antiga
+│  ├─ login-alert.js      no login, troca o alert() que trava a navegação por um aviso na home
 │  ├─ main.js             toda a lógica
 │  ├─ style.css           todo o visual
 │  ├─ icons.js            ícones Lucide (gerado por tools/gen-icons.py)
