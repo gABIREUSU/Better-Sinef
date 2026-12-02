@@ -12,7 +12,7 @@
     },
     {
       "matches": ["https://sinef.fumec.br/sinef/*"],
-      "js": ["src/main.js", "dev/hot-reload.js"],
+      "js": ["src/icons.js", "src/main.js", "dev/hot-reload.js"],
       "run_at": "document_end"
     }
   ],

@@ -14,8 +14,10 @@ better-sinef/
 ├─ manifest.json
 ├─ src/                    o produto (não usa API de extensão: dá pra portar pra userscript/app)
 │  ├─ early.js            roda antes da página: liga o CSS e o tema, evita o "flash" da UI antiga
+│  ├─ icons.js            ícones Lucide usados (gerado do pacote lucide-static)
 │  ├─ main.js             toda a lógica
-│  └─ style.css           todo o visual
+│  ├─ style.css           todo o visual (cores e fonte da FUMEC)
+│  └─ fonts/              Figtree (SIL OFL 1.1)
 └─ dev/                    só para desenvolvimento
    ├─ hot-reload.js       vigia os arquivos e pede o reload quando algo muda
    └─ service-worker.js   recarrega a extensão e as abas do SINEF
@@ -35,8 +37,9 @@ Não precisa reinstalar nem clicar em nada. Instalada pela loja, o auto-reload f
 
 ## Usar
 
-- **Ctrl+K** ou **/** abre a busca de telas.
-- 🌓 / ☀️ / 🌙 no topo alterna o tema: automático, claro ou escuro.
+- Menu de categorias no topo; cada uma abre um painel com as telas.
+- **Ctrl+K** ou **/** abre a busca de telas (setas + Enter para navegar).
+- O botão de tema na faixa de cima alterna entre automático, claro e escuro.
 - **UI antiga** desliga a extensão. O botão flutuante **✨ Usar interface nova** religa.
 
 ## Convenções

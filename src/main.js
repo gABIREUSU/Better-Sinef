@@ -19,9 +19,9 @@
 
   // ---------- tema (auto → claro → escuro) ----------
   const THEMES = [
-    { id: '', icon: '🌓', label: 'Tema: automático (segue o sistema)' },
-    { id: 'light', icon: '☀️', label: 'Tema: claro' },
-    { id: 'dark', icon: '🌙', label: 'Tema: escuro' },
+    { id: '', label: 'Tema: automático (segue o sistema)' },
+    { id: 'light', label: 'Tema: claro' },
+    { id: 'dark', label: 'Tema: escuro' },
   ];
   const getTheme = () => THEMES.find((t) => t.id === (localStorage.getItem(THEME_KEY) || '')) || THEMES[0];
   const applyTheme = (t) => {
@@ -146,153 +146,237 @@
     return titleCase(name.trim());
   }
 
-  // ---------- ícones das telas (por palavra-chave) ----------
-  const ICONS = [
-    [/^principal$/, '🏠'],
-    [/apoio academ/, '🎓'],
-    [/didatic/, '🧑‍🏫'],
-    [/portaria|resoluc/, '⚖️'],
-    [/boleto|financ|quitac|mensalid|cheque|imposto/, '💳'],
-    [/agendar prova|prova/, '📝'],
-    [/nota|falta|frequenc/, '📊'],
-    [/historic/, '📜'],
-    [/horario atual|horario$/, '🕒'],
-    [/professor/, '🧑‍🏫'],
-    [/cronograma|data/, '🗓️'],
-    [/plano de ensino|pedagog/, '📘'],
-    [/oferta|emprego|estagio/, '💼'],
-    [/material/, '📚'],
-    [/aviso/, '📢'],
-    [/entrega|trabalho/, '📤'],
-    [/inscric|evento/, '🎟️'],
-    [/curriculo/, '👤'],
-    [/requerimento/, '📄'],
-    [/documento|diploma|declarac|contrato/, '📁'],
-    [/rematricula/, '🔁'],
-    [/avaliac/, '⭐'],
+  // ---------- ícones (Lucide, ver icons.js) ----------
+  const icon = (name, cls) => {
+    const inner = BS_ICONS[name] || BS_ICONS.link;
+    const svg = new DOMParser().parseFromString(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>',
+      'image/svg+xml').documentElement;
+    svg.setAttribute('class', 'bs-i' + (cls ? ' ' + cls : ''));
+    return document.importNode(svg, true);
+  };
+
+  // Ícone de cada tela, por palavra-chave do nome.
+  const SCREEN_ICONS = [
+    [/^principal$|^inicio$/, 'house'],
+    [/apoio academ/, 'graduation-cap'],
+    [/didatic/, 'book-open'],
+    [/portaria|resoluc|norma/, 'scale'],
+    [/boleto|quitac|mensalid/, 'credit-card'],
+    [/financ|cheque|imposto|taxa/, 'wallet'],
+    [/prova/, 'clipboard-list'],
+    [/nota|falta|frequenc/, 'chart-column'],
+    [/historic/, 'history'],
+    [/horario atual|horario$/, 'clock'],
+    [/professor/, 'presentation'],
+    [/cronograma|data/, 'calendar-days'],
+    [/plano de ensino|pedagog/, 'notebook-text'],
+    [/oferta|emprego|estagio/, 'briefcase'],
+    [/material/, 'library'],
+    [/aviso/, 'megaphone'],
+    [/entrega|trabalho/, 'upload'],
+    [/inscric|evento|certificado/, 'ticket'],
+    [/curriculo/, 'user'],
+    [/requerimento/, 'file-text'],
+    [/documento|diploma|declarac|contrato|procurac/, 'folder'],
+    [/rematricula|matricula/, 'refresh-cw'],
+    [/avaliac/, 'star'],
+    [/monitoria/, 'users'],
+    [/livro|biblioteca/, 'book-marked'],
   ];
-  const iconFor = (label) => {
+  const iconNameFor = (label) => {
     const n = norm(label);
-    for (const [re, ic] of ICONS) if (re.test(n)) return ic;
-    return '🔗';
+    for (const [re, ic] of SCREEN_ICONS) if (re.test(n)) return ic;
+    return 'link';
   };
 
   // ---------- botão para voltar à UI nova quando desligada ----------
   function addReenableButton() {
     document.body.append(el('button', {
-      style: 'position:fixed;right:14px;bottom:14px;z-index:99999;padding:10px 16px;border-radius:999px;border:0;' +
-        'background:#4f46e5;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer',
+      style: 'position:fixed;right:14px;bottom:14px;z-index:99999;padding:10px 18px;border-radius:999px;border:0;' +
+        'background:#00629E;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer',
       onclick() { localStorage.removeItem(OFF_KEY); location.href = location.href; },
-    }, '✨ Usar interface nova'));
+    }, 'Usar o Better Sinef'));
   }
 
   // =====================================================================
-  //  SHELL
+  //  SHELL: cabeçalho em duas faixas (como o site da FUMEC) + busca (Ctrl+K)
   // =====================================================================
   function buildShell(ctx) {
     const { menu, modules, user } = ctx;
-
-    // --- sidebar ---
     const containsCurrent = (it) => (it.url && samePath(it.url)) || it.children.some(containsCurrent);
-    const renderTree = (items, depth = 0) => el('ul', { class: 'bs-tree' }, items.map((it) => {
-      if (it.children.length) {
-        const d = el('details', {}, el('summary', {},
-          depth === 0 ? el('span', { class: 'bs-ico' }, iconFor(it.label)) : null, it.label), renderTree(it.children, depth + 1));
-        if (containsCurrent(it)) d.open = true;
-        return el('li', {}, d);
-      }
-      if (!it.url) return null;
-      return el('li', {}, el('a', {
-        href: it.url,
-        target: it.target || null,
-        class: samePath(it.url) ? 'bs-current' : null,
-      }, depth === 0 ? el('span', { class: 'bs-ico' }, iconFor(it.label)) : null, it.label));
-    }));
+    const label = (it) => (/^principal$/i.test(it.label) ? 'Início' : it.label);
+    const link = (it, cls) => el('a', {
+      href: it.url, target: it.target || null,
+      class: [cls, samePath(it.url) ? 'bs-current' : null].filter(Boolean).join(' ') || null,
+    }, label(it));
 
+    // --- lista de telas (todas as folhas, com o caminho) para a busca ---
     const flat = [];
     const walk = (items, trail) => items.forEach((it) => {
-      if (it.children.length) walk(it.children, [...trail, it.label]);
-      else if (it.url) flat.push({ ...it, trail: trail.join(' › '), key: norm(trail.join(' ') + ' ' + it.label) });
+      if (it.children.length) walk(it.children, [...trail, label(it)]);
+      else if (it.url) flat.push({ ...it, label: label(it), trail: trail.join(' › '), key: norm(trail.join(' ') + ' ' + it.label) });
     });
     walk(menu, []);
 
-    const results = el('ul', { class: 'bs-results', hidden: true });
-    const tree = renderTree(menu);
-    const search = el('input', {
-      class: 'bs-search', type: 'search', placeholder: 'Buscar tela…  (Ctrl+K)', autocomplete: 'off',
-      oninput() {
-        const q = norm(search.value).trim();
-        if (!q) { results.hidden = true; tree.hidden = false; return; }
-        const words = q.split(/\s+/);
-        const found = flat.filter((f) => words.every((w) => f.key.includes(w))).slice(0, 40);
-        results.replaceChildren(...(found.length ? found.map((f) =>
-          el('li', {}, el('a', { href: f.url, target: f.target || null },
-            el('span', {}, f.label), f.trail ? el('small', {}, f.trail) : null))
-        ) : [el('li', { class: 'bs-noresult' }, 'Nada encontrado')]));
-        results.hidden = false; tree.hidden = true;
-      },
-      onkeydown(e) {
-        if (e.key === 'Enter') { const a = $('a', results); if (a && !results.hidden) a.click(); }
-        if (e.key === 'Escape') { search.value = ''; search.dispatchEvent(new Event('input')); search.blur(); H.classList.remove('bs-nav-open'); }
-      },
-    });
+    // --- conteúdo de um painel de categoria: itens soltos + subgrupos com título ---
+    const panelBody = (it) => {
+      const loose = it.children.filter((c) => !c.children.length && c.url);
+      const groups = it.children.filter((c) => c.children.length);
+      return [
+        loose.length ? el('ul', { class: 'bs-panel-list' }, loose.map((c) => el('li', {}, link(c)))) : null,
+        ...groups.map((g) => el('div', { class: 'bs-panel-group' },
+          el('h4', {}, g.label),
+          el('ul', { class: 'bs-panel-list' }, g.children.filter((c) => c.url).map((c) => el('li', {}, link(c)))))),
+      ];
+    };
 
+    // --- navegação principal (desktop) ---
+    let openItem = null;
+    let closeTimer = 0;
+    const closeAll = () => {
+      if (openItem) { openItem.classList.remove('bs-open'); $('button', openItem).setAttribute('aria-expanded', 'false'); }
+      openItem = null;
+    };
+    const open = (li) => {
+      clearTimeout(closeTimer);
+      if (openItem === li) return;
+      closeAll();
+      openItem = li;
+      li.classList.add('bs-open');
+      $('button', li).setAttribute('aria-expanded', 'true');
+    };
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+
+    const nav = el('nav', { class: 'bs-nav', 'aria-label': 'Menu do SINEF' }, el('ul', {}, menu.map((it) => {
+      if (!it.children.length) {
+        return it.url ? el('li', { class: containsCurrent(it) ? 'bs-on' : null }, link(it, 'bs-nav-link')) : null;
+      }
+      const big = it.children.length + it.children.reduce((n, c) => n + c.children.length, 0) > 10;
+      const li = el('li', { class: containsCurrent(it) ? 'bs-on' : null },
+        el('button', {
+          class: 'bs-nav-link', 'aria-expanded': 'false', 'aria-haspopup': 'true',
+          onclick(e) { e.stopPropagation(); if (openItem === li) closeAll(); else open(li); },
+        }, it.label, icon('chevron-down', 'bs-caret')),
+        el('div', { class: 'bs-panel' + (big ? ' bs-panel-wide' : '') },
+          el('div', { class: 'bs-panel-head' }, icon(iconNameFor(it.label)), it.label),
+          el('div', { class: 'bs-panel-cols' }, panelBody(it))));
+      li.addEventListener('mouseenter', () => { if (fine.matches) open(li); });
+      li.addEventListener('mouseleave', () => { if (fine.matches) closeTimer = setTimeout(closeAll, 180); });
+      return li;
+    })));
+    document.addEventListener('click', (e) => { if (openItem && !openItem.contains(e.target)) closeAll(); });
+
+    // --- gaveta (celular): mesma árvore em acordeão ---
+    const drawerTree = el('div', { class: 'bs-drawer-tree' }, menu.map((it) => {
+      if (!it.children.length) {
+        if (!it.url) return null;
+        const a = link(it, 'bs-drawer-link');
+        a.prepend(icon(iconNameFor(it.label)));
+        return a;
+      }
+      const d = el('details', {}, el('summary', {}, icon(iconNameFor(it.label)), it.label, icon('chevron-down', 'bs-caret')),
+        el('div', { class: 'bs-drawer-body' }, panelBody(it)));
+      if (containsCurrent(it)) d.open = true;
+      return d;
+    }));
     const moduleLinks = (cls) => el('nav', { class: cls }, modules.filter((m) => !/sair/i.test(m.label)).map((m) =>
       el('a', { href: m.href, class: m.selected ? 'bs-on' : null }, m.label)));
     const logout = modules.find((m) => /sair/i.test(m.label));
+    const toggleDrawer = (force) => H.classList.toggle('bs-drawer-open', force);
+    const drawer = el('aside', { class: 'bs-drawer', 'aria-label': 'Menu' },
+      el('div', { class: 'bs-drawer-top' },
+        el('span', { class: 'bs-brand' }, el('b', {}, 'better'), 'sinef'),
+        el('button', { class: 'bs-iconbtn', 'aria-label': 'Fechar menu', onclick: () => toggleDrawer(false) }, icon('x'))),
+      moduleLinks('bs-drawer-modules'),
+      drawerTree);
 
-    const side = el('aside', { class: 'bs-side', id: 'bs-side' },
-      search,
-      moduleLinks('bs-side-modules'),
-      results,
-      tree,
-    );
+    // --- busca (paleta de comandos) ---
+    let active = 0;
+    let shown = [];
+    const input = el('input', { class: 'bs-palette-input', type: 'search', placeholder: 'Buscar tela do SINEF…', autocomplete: 'off', spellcheck: 'false' });
+    const list = el('ul', { class: 'bs-palette-list', role: 'listbox' });
+    const palette = el('div', { class: 'bs-palette', hidden: true, onclick(e) { if (e.target === palette) closePalette(); } },
+      el('div', { class: 'bs-palette-box', role: 'dialog', 'aria-label': 'Buscar tela' },
+        el('div', { class: 'bs-palette-field' }, icon('search'), input, el('kbd', {}, 'Esc')),
+        list));
+    const render = () => {
+      const words = norm(input.value).trim().split(/\s+/).filter(Boolean);
+      shown = flat.filter((f) => words.every((w) => f.key.includes(w)));
+      active = Math.min(active, Math.max(0, shown.length - 1));
+      list.replaceChildren(...(shown.length ? shown.map((f, i) => el('li', { role: 'option', 'aria-selected': String(i === active) },
+        el('a', {
+          href: f.url, target: f.target || null, class: i === active ? 'bs-active' : null,
+          onmousemove() { if (active !== i) { active = i; render(); } },
+        }, el('span', { class: 'bs-palette-ico' }, icon(iconNameFor(f.label))),
+        el('span', { class: 'bs-palette-text' }, el('span', {}, f.label), f.trail ? el('small', {}, f.trail) : null)))) :
+        [el('li', { class: 'bs-palette-empty' }, 'Nenhuma tela encontrada')]));
+      const a = list.querySelector('.bs-active');
+      if (a) a.scrollIntoView({ block: 'nearest' });
+    };
+    input.addEventListener('input', () => { active = 0; render(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, shown.length - 1); render(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); render(); }
+      else if (e.key === 'Enter') { const a = list.querySelector('.bs-active'); if (a) a.click(); }
+      else if (e.key === 'Escape') closePalette();
+    });
+    function openPalette() {
+      closeAll(); toggleDrawer(false);
+      palette.hidden = false; H.classList.add('bs-palette-open');
+      input.value = ''; active = 0; render(); input.focus();
+    }
+    function closePalette() { palette.hidden = true; H.classList.remove('bs-palette-open'); }
 
-    const toggleNav = () => H.classList.toggle('bs-nav-open');
+    document.addEventListener('keydown', (e) => {
+      const typing = /^(input|textarea|select)$/i.test(e.target.tagName) || e.target.isContentEditable;
+      if ((e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
+        e.preventDefault();
+        if (palette.hidden) openPalette(); else closePalette();
+      } else if (e.key === 'Escape') { closeAll(); toggleDrawer(false); }
+    });
+
+    // --- botão de tema ---
+    const THEME_ICONS = { '': 'sun-moon', light: 'sun', dark: 'moon' };
+    const themeBtn = el('button', { class: 'bs-strip-btn' });
+    const paintTheme = () => {
+      const t = getTheme();
+      themeBtn.replaceChildren(icon(THEME_ICONS[t.id]), el('span', {}, { '': 'Automático', light: 'Claro', dark: 'Escuro' }[t.id]));
+      themeBtn.title = t.label + ' (clique para trocar)';
+    };
+    themeBtn.addEventListener('click', () => { applyTheme(THEMES[(THEMES.indexOf(getTheme()) + 1) % THEMES.length]); paintTheme(); });
+    paintTheme();
+
     const initials = user ? user.split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('') : '?';
 
-    const top = el('header', { class: 'bs-top' },
-      el('button', { class: 'bs-iconbtn bs-burger', 'aria-label': 'Menu', onclick: toggleNav }, '☰'),
-      el('a', { class: 'bs-brand', href: '/sinef/aluno/index.html' }, el('span', {}, 'better'), 'sinef'),
-      moduleLinks('bs-modules'),
-      el('div', { class: 'bs-spacer' }),
-      (() => {
-        const b = el('button', { class: 'bs-iconbtn bs-theme', 'aria-label': getTheme().label, title: getTheme().label }, getTheme().icon);
-        b.addEventListener('click', () => {
-          const next = THEMES[(THEMES.indexOf(getTheme()) + 1) % THEMES.length];
-          applyTheme(next);
-          b.textContent = next.icon;
-          b.title = next.label;
-          b.setAttribute('aria-label', next.label);
-        });
-        return b;
-      })(),
-      el('button', {
-        class: 'bs-ghost', title: 'Voltar para a interface antiga do SINEF',
-        onclick() { localStorage.setItem(OFF_KEY, '1'); location.href = location.href; },
-      }, 'UI antiga'),
-      el('div', { class: 'bs-user', title: user },
-        el('span', { class: 'bs-avatar' }, initials),
-        el('span', { class: 'bs-username' }, user.split(' ')[0] || '')),
-      logout ? el('a', { class: 'bs-ghost', href: logout.href }, 'Sair') : null,
-    );
+    const header = el('header', { class: 'bs-header' },
+      el('div', { class: 'bs-strip' }, el('div', { class: 'bs-wrap' },
+        moduleLinks('bs-strip-modules'),
+        el('div', { class: 'bs-spacer' }),
+        themeBtn,
+        el('button', {
+          class: 'bs-strip-btn bs-hide-sm', title: 'Voltar para a interface antiga do SINEF',
+          onclick() { localStorage.setItem(OFF_KEY, '1'); location.href = location.href; },
+        }, 'UI antiga'),
+        el('span', { class: 'bs-user', title: user }, el('span', { class: 'bs-avatar' }, initials),
+          el('span', { class: 'bs-hide-sm' }, user.split(' ')[0] || '')),
+        logout ? el('a', { class: 'bs-strip-btn', href: logout.href }, icon('log-out'), el('span', { class: 'bs-hide-sm' }, 'Sair')) : null)),
+      el('div', { class: 'bs-navbar' }, el('div', { class: 'bs-wrap' },
+        el('button', { class: 'bs-iconbtn bs-burger', 'aria-label': 'Abrir menu', onclick: () => toggleDrawer(true) }, icon('menu')),
+        el('a', { class: 'bs-brand', href: '/sinef/aluno/index.html' }, el('b', {}, 'better'), 'sinef'),
+        nav,
+        el('div', { class: 'bs-spacer' }),
+        el('button', { class: 'bs-searchbtn', onclick: openPalette, 'aria-label': 'Buscar tela' },
+          icon('search'), el('span', {}, 'Buscar'), el('kbd', {}, 'Ctrl K')))));
 
     const main = el('main', { class: 'bs-main', id: 'bs-main' });
     const app = el('div', { id: 'bs-app' },
-      top,
-      el('div', { class: 'bs-layout' }, side, main),
-      el('div', { class: 'bs-scrim', onclick: toggleNav }),
-    );
-
-    document.addEventListener('keydown', (e) => {
-      const typing = /^(input|textarea|select)$/i.test(e.target.tagName);
-      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
-        e.preventDefault();
-        H.classList.add('bs-nav-open');
-        search.focus();
-        search.select();
-      }
-    });
+      header,
+      main,
+      drawer,
+      el('div', { class: 'bs-scrim', onclick: () => toggleDrawer(false) }),
+      palette);
 
     return { app, main };
   }
@@ -385,7 +469,7 @@
     let today = '';
     const tw = document.createTreeWalker(g, NodeFilter.SHOW_TEXT);
     while (tw.nextNode()) if (/Hoje é/.test(tw.currentNode.nodeValue)) { today = tw.currentNode.nodeValue.trim(); break; }
-    main.querySelector('.bs-pagehead h1').textContent = first ? `Olá, ${first} 👋` : 'Início';
+    main.querySelector('.bs-pagehead h1').textContent = first ? `Olá, ${first}` : 'Início';
     if (today) main.querySelector('.bs-pagehead').append(el('p', { class: 'bs-sub' }, today));
 
     // Acesso rápido (links normais: dá pra recriar)
@@ -395,7 +479,7 @@
         el('h2', {}, 'Acesso rápido'),
         el('div', { class: 'bs-tiles', 'data-bsui': '' }, quick.map((a) =>
           el('a', { class: 'bs-tile', href: a.href, target: a.target || null },
-            el('span', { class: 'bs-tile-ico' }, iconFor(txt(a))),
+            el('span', { class: 'bs-tile-ico' }, icon(iconNameFor(txt(a)))),
             el('span', {}, txt(a)))))));
     }
 
@@ -404,6 +488,7 @@
     if (avisos.length) {
       const box = el('div', { class: 'bs-avisos' });
       avisos.forEach((t) => box.append(el('div', { class: 'bs-card bs-aviso' }, t)));
+      $$('a.documentolink', box).forEach((a) => a.prepend(icon('paperclip')));
       main.append(el('section', { class: 'bs-section' }, el('h2', {}, 'Avisos'), box));
     }
 
@@ -434,6 +519,7 @@
     if (acct.length) {
       main.append(el('section', { class: 'bs-section' }, el('h2', {}, 'Minha conta'),
         el('div', { class: 'bs-card bs-account' }, acct)));
+      $$('a.acaoinicio', main).forEach((a) => a.prepend(icon('key-round')));
     }
 
     // Rodapé com as informações do sistema
@@ -518,7 +604,7 @@
     const summary = el('div', { class: 'bs-chips' },
       el('span', { class: 'bs-chip' }, `${items.length} disciplinas`),
       el('span', { class: 'bs-chip' }, `${items.reduce((s, it) => s + (it.faltas || 0), 0)} faltas no total`),
-      atRisk.length ? el('span', { class: 'bs-chip bs-warn' }, `⚠ ${atRisk.length} perto do limite de faltas`) : null,
+      atRisk.length ? el('span', { class: 'bs-chip bs-warn' }, icon('triangle-alert'), `${atRisk.length} perto do limite de faltas`) : null,
     );
 
     const boxes = tables.map((t) => t.closest('.bs-scroll') || t);
