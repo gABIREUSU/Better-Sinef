@@ -40,7 +40,7 @@ Não precisa reinstalar nem clicar em nada. Instalada pela loja, o auto-reload f
 - Menu de categorias no topo; cada uma abre um painel com as telas.
 - **Ctrl+K** ou **/** abre a busca de telas (setas + Enter para navegar).
 - O botão de tema na faixa de cima alterna entre automático, claro e escuro.
-- **UI antiga** desliga a extensão. O botão flutuante **✨ Usar interface nova** religa.
+- **UI antiga** desliga a extensão. O botão flutuante **Usar o Better Sinef** religa.
 
 ## Convenções
 
@@ -49,4 +49,6 @@ Não precisa reinstalar nem clicar em nada. Instalada pela loja, o auto-reload f
 - O CSS reseta cores e fontes inline do conteúdo original, mas não mexe no que é `bs-*` nem no que está dentro de `[data-bsui]`.
 - Telas especiais: crie uma função `enhanceAlgo(main)` no molde de `enhanceNotas` e chame no `build()`,
   detectando a tela pelo `action` do `document.forms.form`.
-- Telas sem o layout padrão (login, popups) ficam como estão.
+- Login, "Entrando…" e saída têm telas próprias (`buildAuth`). Outras telas sem o layout padrão (popups) ficam como estão.
+- O popup da Avaliação Institucional vira um modal (uma vez por sessão) e o aviso dela vira um banner no topo da home.
+- Ícones novos: adicione o nome em `tools/gen-icons.py` e rode o script (instruções no topo dele).

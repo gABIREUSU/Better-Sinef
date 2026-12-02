@@ -7,7 +7,7 @@
   try { isDev = await api.runtime.sendMessage({ type: 'bs-is-dev' }); } catch { return; }
   if (!isDev) return;
 
-  const FILES = ['src/early.js', 'src/main.js', 'src/style.css', 'manifest.json'];
+  const FILES = ['src/early.js', 'src/icons.js', 'src/main.js', 'src/style.css', 'manifest.json'];
   const read = async (f) => (await fetch(api.runtime.getURL(f), { cache: 'no-store' })).text();
   const base = {};
   for (const f of FILES) { try { base[f] = await read(f); } catch { /* ignora */ } }

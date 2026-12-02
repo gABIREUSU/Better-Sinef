@@ -191,6 +191,21 @@
     return 'link';
   };
 
+  // ---------- botão de tema (auto → claro → escuro) ----------
+  function themeButton(cls) {
+    const ICON = { '': 'sun-moon', light: 'sun', dark: 'moon' };
+    const NAME = { '': 'Automático', light: 'Claro', dark: 'Escuro' };
+    const b = el('button', { class: cls, type: 'button' });
+    const paint = () => {
+      const t = getTheme();
+      b.replaceChildren(icon(ICON[t.id]), el('span', {}, NAME[t.id]));
+      b.title = t.label + ' (clique para trocar)';
+    };
+    b.addEventListener('click', () => { applyTheme(THEMES[(THEMES.indexOf(getTheme()) + 1) % THEMES.length]); paint(); });
+    paint();
+    return b;
+  }
+
   // ---------- botão para voltar à UI nova quando desligada ----------
   function addReenableButton() {
     document.body.append(el('button', {
@@ -337,16 +352,7 @@
       } else if (e.key === 'Escape') { closeAll(); toggleDrawer(false); }
     });
 
-    // --- botão de tema ---
-    const THEME_ICONS = { '': 'sun-moon', light: 'sun', dark: 'moon' };
-    const themeBtn = el('button', { class: 'bs-strip-btn' });
-    const paintTheme = () => {
-      const t = getTheme();
-      themeBtn.replaceChildren(icon(THEME_ICONS[t.id]), el('span', {}, { '': 'Automático', light: 'Claro', dark: 'Escuro' }[t.id]));
-      themeBtn.title = t.label + ' (clique para trocar)';
-    };
-    themeBtn.addEventListener('click', () => { applyTheme(THEMES[(THEMES.indexOf(getTheme()) + 1) % THEMES.length]); paintTheme(); });
-    paintTheme();
+    const themeBtn = themeButton('bs-strip-btn');
 
     const initials = user ? user.split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('') : '?';
 
@@ -461,6 +467,35 @@
     [/outlook/i, 'Webmail'],
   ];
 
+  // Aviso da Avaliação Institucional → banner compacto no topo da home.
+  // Texto original: "Atenção: está disponível: Avaliação Institucional 2026!"
+  // + um <li> por vínculo: "Para responder como Aluno na FACE clique aqui!".
+  function buildSurveyBanner(td, sel) {
+    const m = /dispon[ií]vel:\s*([^!\n]+)/i.exec(txt(td));
+    const title = m ? m[1].trim() : 'Avaliação Institucional';
+    let options = $$('li', td).map((li) => ({
+      who: txt(li).replace(/clique aqui!?/i, '').replace(/^para responder como\s*/i, '').trim(),
+      href: (li.querySelector(sel) || {}).href,
+    })).filter((o) => o.href);
+    if (!options.length) {
+      const links = $$(sel, td);
+      const a = links.find((l) => /codigoclienteparticipacaoai=\d/.test(l.href)) || links[0];
+      if (!a) return null;
+      options = [{ who: '', href: a.href }];
+    }
+    const poster = $$('img', td).find((i) => !/bot_aviso/.test(i.src));
+    const node = el('section', { class: 'bs-banner', 'data-bsui': '' },
+      poster ? el('img', { class: 'bs-banner-img', src: poster.src, alt: '' }) : null,
+      el('div', { class: 'bs-banner-text' },
+        el('span', { class: 'bs-banner-kicker' }, icon('star'), 'Sua opinião conta'),
+        el('h2', {}, `${title} está disponível`),
+        options.length === 1 && options[0].who ? el('p', {}, `Responda como ${options[0].who}.`) : null),
+      el('div', { class: 'bs-banner-actions' }, options.map((o) =>
+        el('a', { class: 'bs-btn bs-btn-light', href: o.href, target: '_blank', rel: 'noopener' },
+          options.length > 1 && o.who ? `Responder como ${o.who}` : 'Responder agora', icon('external-link')))));
+    return { node, href: options[0].href };
+  }
+
   function buildHome(main, ctx) {
     const g = $('.divgeral');
     const first = ctx.user.split(' ')[0];
@@ -483,11 +518,21 @@
             el('span', {}, txt(a)))))));
     }
 
-    // Avisos (sem as relíquias do ENADE 2010)
-    const avisos = $$('table.caixaaviso', g).filter((t) => !/\b2010\b/.test(txt(t)));
-    if (avisos.length) {
+    // Avisos (sem as relíquias do ENADE 2010). O SINEF põe vários avisos numa
+    // tabela só, um por <td class="textoaviso">: cada um vira um cartão.
+    const SURVEY = 'a[href*="Avaliacaoinstitucional"]';
+    const avisoCells = $$('table.caixaaviso', g)
+      .filter((t) => !/\b2010\b/.test(txt(t)))
+      .flatMap((t) => { const tds = $$('td.textoaviso', t); return tds.length ? tds : [t]; });
+    const surveyCell = avisoCells.find((td) => td.querySelector(SURVEY));
+    if (surveyCell) {
+      const banner = buildSurveyBanner(surveyCell, SURVEY);
+      if (banner) { ctx.surveyHref = banner.href; main.querySelector('.bs-pagehead').after(banner.node); }
+    }
+    const rest = avisoCells.filter((td) => td !== surveyCell && txt(td));
+    if (rest.length) {
       const box = el('div', { class: 'bs-avisos' });
-      avisos.forEach((t) => box.append(el('div', { class: 'bs-card bs-aviso' }, t)));
+      rest.forEach((td) => box.append(el('div', { class: 'bs-card bs-aviso' }, Array.from(td.childNodes))));
       $$('a.documentolink', box).forEach((a) => a.prepend(icon('paperclip')));
       main.append(el('section', { class: 'bs-section' }, el('h2', {}, 'Avisos'), box));
     }
@@ -627,6 +672,64 @@
   }
 
   // =====================================================================
+  //  POPUP DE CAMPANHA (#popup: Avaliação Institucional etc.)
+  //  O original é uma imagem fixa com um GIF de "fechar" que aparece em toda
+  //  visita à página inicial. Aqui vira um modal decente, que não insiste:
+  //  depois de fechado (ou respondido), só volta numa nova sessão do navegador.
+  // =====================================================================
+  function portPopup(app, ctx) {
+    const p = document.getElementById('popup');
+    if (!p || p.style.display === 'none') return;
+    const img = $$('img', p).find((i) => !i.closest('a.bt'));
+    const link = $$('a[href]', p).find((a) => !a.classList.contains('bt') && !/^javascript:/i.test(a.getAttribute('href')));
+    if (!img && !link) return;
+
+    const key = 'bs-popup:' + ((img && img.src) || (link && link.href) || '');
+    if (sessionStorage.getItem(key)) return;
+
+    const title = (link && link.title) || (img && img.alt) || 'Aviso';
+    const isSurvey = /avalia/i.test(title + ' ' + (link ? link.href : ''));
+    let lastFocus = null;
+
+    const close = () => {
+      sessionStorage.setItem(key, '1');
+      modal.classList.remove('bs-in');
+      H.classList.remove('bs-modal-open');
+      setTimeout(() => modal.remove(), 180);
+      document.removeEventListener('keydown', onKey, true);
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+
+    const titleId = 'bs-modal-title';
+    const modal = el('div', {
+      class: 'bs-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId,
+      onclick(e) { if (e.target === modal) close(); },
+    }, el('div', { class: 'bs-modal-box' },
+      el('button', { class: 'bs-modal-x', 'aria-label': 'Fechar', onclick: close }, icon('x')),
+      img ? el('div', { class: 'bs-modal-media' }, el('img', { src: img.src, alt: '' })) : null,
+      el('div', { class: 'bs-modal-body' },
+        el('span', { class: 'bs-modal-kicker' }, icon(isSurvey ? 'star' : 'megaphone'), isSurvey ? 'Sua opinião conta' : 'Aviso da FUMEC'),
+        el('h2', { id: titleId }, title),
+        el('div', { class: 'bs-modal-actions' },
+          link ? el('a', {
+            class: 'bs-btn', href: (isSurvey && ctx.surveyHref) || link.href, target: link.target || '_blank', rel: 'noopener',
+            onclick: () => close(),
+          }, isSurvey ? 'Responder agora' : 'Abrir', icon('external-link')) : null,
+          el('button', { class: 'bs-btn bs-btn-ghost', onclick: close }, 'Agora não')))));
+
+    app.append(modal);
+    H.classList.add('bs-modal-open');
+    lastFocus = document.activeElement;
+    document.addEventListener('keydown', onKey, true);
+    requestAnimationFrame(() => {
+      modal.classList.add('bs-in');
+      const first = modal.querySelector('.bs-btn');
+      if (first) first.focus({ preventScroll: true });
+    });
+  }
+
+  // =====================================================================
   //  MONTAGEM
   // =====================================================================
   function moveContent(td, main) {
@@ -673,6 +776,7 @@
 
     legacyRoot.classList.add('bs-legacy');
     document.body.prepend(app);
+    portPopup(app, ctx);
 
     enhance(main);
 
@@ -682,10 +786,185 @@
     document.title = `${txt($('h1', head))} · SINEF`;
   }
 
+  // =====================================================================
+  //  TELAS DE ENTRADA / SAÍDA (login.jsp, loginServlet, logout.jsp)
+  // =====================================================================
+  function authKind() {
+    if (document.getElementById('menu_modulos') || !document.getElementById('login')) return null;
+    if (document.querySelector('form#loginForm input[name="j_password"]')) return 'login';
+    if (document.getElementById('mensagemLogin')) return 'entering';
+    if (/desconectad/i.test(txt($('#login .subtitulo')))) return 'logout';
+    return null;
+  }
+
+  // Linhas de um nó, quebrando nos <br> (innerText não serve em nó escondido).
+  function linesOf(node) {
+    let s = '';
+    const walk = (n) => n.childNodes.forEach((c) => {
+      if (c.nodeType === 3) s += c.nodeValue;
+      else if (c.nodeName === 'BR') s += '\n';
+      else walk(c);
+    });
+    walk(node);
+    return s.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  }
+
+  const field = (label, ...control) =>
+    el('label', { class: 'bs-field' }, el('span', { class: 'bs-field-label' }, label), control);
+
+  function passwordToggle(input) {
+    const b = el('button', { type: 'button', class: 'bs-input-btn', title: 'Mostrar senha', 'aria-label': 'Mostrar senha' }, icon('eye'));
+    b.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.replaceChildren(icon(show ? 'eye-off' : 'eye'));
+      b.title = show ? 'Esconder senha' : 'Mostrar senha';
+      b.setAttribute('aria-label', b.title);
+      input.focus();
+    });
+    return b;
+  }
+
+  function buildLogin(card) {
+    const form = document.getElementById('loginForm');
+    const q = (sel) => form.querySelector(sel);
+    $$('input.inputLogin', form).forEach((i) => i.classList.add('bs-input'));
+    const user = q('[name="j_username"]');
+    const userHidden = q('[name="j_usernamePWD"]');
+    const pass = q('[name="j_password"]');
+    user.setAttribute('autocomplete', 'username');
+    user.setAttribute('placeholder', 'Ex.: 1A123456');
+    user.setAttribute('autocapitalize', 'characters');
+    userHidden.setAttribute('autocomplete', 'off');
+    userHidden.setAttribute('placeholder', 'Usuário oculto');
+    pass.setAttribute('autocomplete', 'current-password');
+
+    // "Ocultar login": o SINEF troca o campo de usuário por um campo de senha.
+    // Mantém os divs originais (o script deles mexe no display) e troca a chave por um olho.
+    [['OCULTARLOGIN', 'eye-off', 'Esconder o usuário'], ['EXIBIRLOGIN', 'eye', 'Mostrar o usuário']].forEach(([id, ic, t]) => {
+      const a = document.querySelector(`#${id} a`);
+      if (!a) return;
+      a.className = 'bs-input-btn';
+      a.title = t;
+      a.setAttribute('aria-label', t);
+      a.replaceChildren(icon(ic));
+    });
+
+    // Esqueci a senha: reaproveita o bloco original (o SINEF mostra/esconde pelo display)
+    const forgot = document.getElementById('enviarSenhaEmail');
+    const forgotLink = q('a[href*="showEnviarSenhaEmail"]');
+    if (forgotLink) { forgotLink.className = 'bs-link'; forgotLink.textContent = 'Esqueci minha senha'; }
+    if (forgot) {
+      const loginEmail = q('[name="login_email"]');
+      const email = q('[name="email"]');
+      const wait = document.getElementById('aguarde');
+      const send = forgot.querySelector('a[href*="enviarSenhaEmail"]');
+      email.setAttribute('inputmode', 'email');
+      email.setAttribute('autocomplete', 'email');
+      if (wait) { wait.className = 'bs-auth-wait'; wait.replaceChildren(icon('loader-circle', 'bs-spin'), 'Enviando…'); }
+      if (send) { send.className = 'bs-btn bs-btn-ghost'; send.replaceChildren(icon('mail'), 'Enviar senha nova'); send.removeAttribute('align'); }
+      forgot.className = 'bs-auth-forgot';
+      forgot.replaceChildren(
+        el('p', {}, 'Informe seu usuário e o e-mail cadastrado no SINEF. Uma senha nova será enviada para esse e-mail.'),
+        field('Usuário', loginEmail), field('E-mail', email), wait, send);
+    }
+
+    const submit = q('button[type="submit"]');
+    submit.className = 'bs-btn bs-btn-block';
+    submit.replaceChildren(icon('log-in'), 'Entrar');
+
+    // Ajuda sobre o formato do usuário (texto do próprio SINEF)
+    let help = null;
+    const ps = $$('#INFOLOGIN p').map(linesOf).filter((l) => l.length);
+    if (ps.length) {
+      help = el('details', { class: 'bs-auth-help' },
+        el('summary', {}, icon('circle-help'), 'Como é o meu usuário?'),
+        ps.map((lines, i) => {
+          if (i === 0) return el('p', {}, lines.join(' '));
+          return el('div', { class: 'bs-auth-help-group' },
+            el('h4', {}, lines[0].replace(/:$/, '')),
+            el('ul', {}, lines.slice(1).map((l) => {
+              const [a, ...b] = l.split(' - ');
+              return el('li', {}, el('b', {}, a), b.length ? el('span', {}, b.join(' - ')) : null);
+            })));
+        }));
+    }
+
+    // Mensagens soltas que o servidor coloque na tela (ex.: erro de login)
+    const msgs = $$('#login td.tela > *').filter((n) => !n.matches('.subtitulo, .form, br, center, script') && txt(n));
+
+    const fields = el('div', { class: 'bs-auth-fields', 'data-bsui': '' },
+      field('Usuário', el('div', { class: 'bs-input-wrap' },
+        document.getElementById('LOGINSEMPASSWD'), document.getElementById('LOGINCOMPASSWD'),
+        document.getElementById('OCULTARLOGIN'), document.getElementById('EXIBIRLOGIN'))),
+      field('Senha', el('div', { class: 'bs-input-wrap' }, pass, passwordToggle(pass))),
+      submit,
+      el('div', { class: 'bs-auth-row' }, forgotLink),
+      forgot);
+    const oldTable = form.querySelector('center') || form.querySelector('table');
+    form.append(fields);
+    if (oldTable) oldTable.dataset.bsHide = '';
+
+    card.append(...[
+      el('h1', {}, 'Entrar'),
+      el('p', { class: 'bs-sub' }, 'Use seu usuário e senha do SINEF.'),
+      msgs.length ? el('div', { class: 'bs-auth-msg' }, icon('triangle-alert'), el('div', {}, msgs)) : null,
+      form, help].filter(Boolean));
+  }
+
+  function buildAuth(kind) {
+    const card = el('div', { class: 'bs-auth-card bs-auth-' + kind });
+    if (kind === 'login') buildLogin(card);
+    else if (kind === 'entering') {
+      card.append(el('div', { class: 'bs-auth-ico' }, icon('loader-circle', 'bs-spin')),
+        el('h1', {}, 'Entrando…'), el('p', { class: 'bs-sub' }, 'Só um instante.'));
+    } else {
+      const again = $$('#login a[href]').find((a) => /\/sinef\/?$/.test(a.getAttribute('href')));
+      card.append(el('div', { class: 'bs-auth-ico' }, icon('log-out')),
+        el('h1', {}, 'Você saiu do SINEF'),
+        el('p', { class: 'bs-sub' }, 'Sua sessão foi encerrada. Para continuar, entre de novo.'),
+        el('div', { class: 'bs-auth-actions' },
+          el('a', { class: 'bs-btn bs-btn-block', href: again ? again.href : '/sinef/' }, icon('log-in'), 'Entrar novamente')));
+    }
+
+    const app = el('div', { id: 'bs-app', class: 'bs-auth' },
+      el('aside', { class: 'bs-auth-brand', 'data-bsui': '' },
+        el('span', { class: 'bs-brand' }, el('b', {}, 'better'), 'sinef'),
+        el('div', { class: 'bs-auth-pitch' },
+          el('h2', {}, 'O SINEF de sempre, com uma cara nova.'),
+          el('p', {}, 'Notas, boletos, horários e requerimentos, organizados e fáceis de achar em qualquer tela.')),
+        el('small', {}, 'Projeto não oficial, sem vínculo com a Universidade FUMEC.')),
+      el('main', { class: 'bs-auth-main' },
+        el('div', { class: 'bs-auth-top', 'data-bsui': '' }, themeButton('bs-strip-btn')),
+        card,
+        el('div', { class: 'bs-auth-foot', 'data-bsui': '' },
+          el('a', { href: 'https://www.fumec.br/' }, icon('external-link'), 'Site da FUMEC'),
+          el('a', { href: '#', onclick(ev) { ev.preventDefault(); localStorage.setItem(OFF_KEY, '1'); location.reload(); } }, 'Interface antiga'))));
+
+    Array.from(document.body.children).forEach((n) => { if (n.nodeName !== 'SCRIPT') n.classList.add('bs-legacy'); });
+    document.body.prepend(app);
+    document.title = { login: 'Entrar', entering: 'Entrando…', logout: 'Sessão encerrada' }[kind] + ' · SINEF';
+    if (kind === 'login') document.querySelector('[name="j_username"]').focus();
+  }
+
   // ---------- início ----------
   const legacyMenu = document.getElementById('menu_modulos');
+  const auth = authKind();
   if (localStorage.getItem(OFF_KEY) === '1') {
-    if (legacyMenu && window.top === window) addReenableButton();
+    if ((legacyMenu || auth) && window.top === window) addReenableButton();
+    return;
+  }
+  if (auth) {
+    applyTheme(getTheme());
+    try {
+      buildAuth(auth);
+      H.classList.add('bs-shell');
+    } catch (e) {
+      console.error('[Better Sinef] falhou nesta página:', e);
+      H.classList.remove('bs', 'bs-shell');
+    } finally {
+      H.classList.remove('bs-loading');
+    }
     return;
   }
   if (!legacyMenu) {

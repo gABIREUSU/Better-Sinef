@@ -681,3 +681,183 @@ html.bs .bs-ghost {
   padding: 5px 12px; border-radius: 999px; cursor: pointer; text-decoration: none; white-space: nowrap;
 }
 html.bs .bs-ghost:hover { color: var(--bs-accent); border-color: var(--bs-accent); }
+
+/* ------------------------------------------------ modal (popups do SINEF) */
+html.bs.bs-modal-open { overflow: hidden; }
+html.bs .bs-modal {
+  position: fixed; inset: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(0, 20, 36, .55); backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity .18s ease;
+}
+html.bs .bs-modal.bs-in { opacity: 1; }
+html.bs .bs-modal-box {
+  position: relative; width: min(400px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--bs-surface); color: var(--bs-text);
+  border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+  transform: translateY(10px) scale(.98); transition: transform .18s ease;
+}
+html.bs .bs-modal.bs-in .bs-modal-box { transform: none; }
+html.bs .bs-modal-media { background: var(--bs-brand-deep); display: flex; justify-content: center; }
+html.bs .bs-modal-media img { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; }
+html.bs .bs-modal-body { padding: 18px 22px 22px; }
+html.bs .bs-modal-kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--bs-accent);
+}
+html.bs .bs-modal-kicker .bs-i { width: 15px; height: 15px; }
+html.bs .bs-modal-body h2 { color: var(--bs-text) !important; font-family: var(--bs-font) !important; margin: 6px 0 18px; font-size: 21px; line-height: 1.25; font-weight: 700; }
+html.bs .bs-modal-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+html.bs .bs-modal-x {
+  position: absolute; top: 10px; right: 10px; z-index: 1;
+  width: 34px; height: 34px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: rgba(0, 0, 0, .45); color: #fff; cursor: pointer;
+}
+html.bs .bs-modal-x:hover { background: rgba(0, 0, 0, .7); }
+
+/* botões do Better Sinef */
+html.bs .bs-btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 0 18px; border-radius: 8px; border: 1px solid transparent;
+  background: var(--bs-accent); color: var(--bs-on-accent) !important;
+  font: 600 14px var(--bs-font); text-decoration: none !important; cursor: pointer; flex: 1 1 auto;
+}
+html.bs .bs-btn:hover { background: var(--bs-accent-hover); }
+html.bs .bs-btn .bs-i { width: 16px; height: 16px; }
+html.bs .bs-btn-ghost { background: transparent; color: var(--bs-muted) !important; border-color: var(--bs-border); }
+html.bs .bs-btn-ghost:hover { background: var(--bs-surface-2); color: var(--bs-text) !important; }
+html.bs :is(.bs-btn, .bs-modal-x):focus-visible { outline: 3px solid var(--bs-accent-soft); outline-offset: 2px; }
+
+/* ------------------------------------------- banner (Avaliação Institucional) */
+html.bs .bs-banner {
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  margin: -4px 0 28px; padding: 16px 20px;
+  border-radius: var(--bs-radius);
+  background: linear-gradient(120deg, var(--bs-brand-deep), var(--bs-brand) 70%, var(--bs-brand-bright));
+  color: #fff; box-shadow: var(--bs-shadow);
+}
+html.bs .bs-banner-img { width: 92px; height: 92px; object-fit: cover; border-radius: 8px; flex: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+html.bs .bs-banner-text { flex: 1 1 260px; min-width: 0; }
+html.bs .bs-banner-kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--bs-lime);
+}
+html.bs .bs-banner-kicker .bs-i { width: 15px; height: 15px; }
+html.bs .bs-banner h2 { margin: 4px 0 2px !important; font-size: 20px; line-height: 1.25; font-weight: 700; color: #fff !important; }
+html.bs .bs-banner p { margin: 0 !important; opacity: .85; font-size: 14px; }
+html.bs .bs-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+html.bs .bs-btn-light { background: #fff; color: var(--bs-brand) !important; flex: 0 0 auto; }
+html.bs .bs-btn-light:hover { background: var(--bs-lime); color: var(--bs-brand-deep) !important; }
+@media (max-width: 560px) {
+  html.bs .bs-banner { gap: 14px; }
+  html.bs .bs-banner-img { width: 64px; height: 64px; }
+  html.bs .bs-banner-actions, html.bs .bs-btn-light { width: 100%; }
+}
+
+/* ------------------------------------------------ telas de entrada e saída */
+html.bs .bs-auth {
+  display: grid; grid-template-columns: minmax(320px, 44%) 1fr; min-height: 100vh;
+  font: 15px/1.5 var(--bs-font); color: var(--bs-text);
+}
+html.bs .bs-auth-brand {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+  padding: 36px 48px; color: #fff;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(179, 252, 71, .16), transparent 32%),
+    linear-gradient(150deg, var(--bs-brand-deep) 0%, #004472 55%, var(--bs-brand) 100%);
+}
+html.bs .bs-auth-brand .bs-brand { font-size: 24px; color: #fff; }
+html.bs .bs-auth-pitch h2 { margin: 0 0 12px !important; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.12; font-weight: 800; letter-spacing: -.02em; color: #fff !important; max-width: 14ch; }
+html.bs .bs-auth-pitch p { margin: 0 !important; font-size: 16px; color: rgba(255,255,255,.8) !important; font-family: var(--bs-font) !important; max-width: 38ch; }
+html.bs .bs-auth-brand small { font-size: 12.5px; opacity: .6; }
+
+html.bs .bs-auth-main { display: flex; flex-direction: column; align-items: center; padding: 20px 24px 28px; background: var(--bs-bg); }
+html.bs .bs-auth-top { align-self: stretch; display: flex; justify-content: flex-end; }
+html.bs .bs-auth-top .bs-strip-btn { color: var(--bs-muted); }
+html.bs .bs-auth-card { width: min(400px, 100%); margin: auto 0; padding: 28px 0; }
+html.bs .bs-auth-card h1 { margin: 0 0 4px !important; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--bs-text) !important; }
+html.bs .bs-auth-card .bs-sub { margin: 0 0 24px !important; color: var(--bs-muted); }
+html.bs .bs-auth-card form { margin: 0; }
+html.bs .bs-auth-ico {
+  display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px;
+  border-radius: 14px; background: var(--bs-accent-soft); color: var(--bs-accent);
+}
+html.bs .bs-auth-ico .bs-i { width: 28px; height: 28px; }
+
+html.bs .bs-auth-fields { display: flex; flex-direction: column; gap: 16px; }
+html.bs .bs-field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+html.bs .bs-field-label { font-size: 14px; font-weight: 600; color: var(--bs-text); }
+html.bs .bs-input-wrap { position: relative; }
+html.bs .bs-input-wrap > div:not([style*="none"]) { display: block; }
+html.bs #bs-app input.bs-input {
+  width: 100%; height: 46px; margin: 0; padding: 0 46px 0 14px;
+  border: 1px solid var(--bs-border); border-radius: 8px;
+  background: var(--bs-surface); color: var(--bs-text);
+  font: 16px var(--bs-font);
+  transition: border-color .15s, box-shadow .15s;
+}
+html.bs #bs-app input.bs-input::placeholder { color: var(--bs-muted); opacity: .7; }
+html.bs #bs-app input.bs-input:focus { outline: none; border-color: var(--bs-accent); box-shadow: 0 0 0 3px var(--bs-accent-soft); }
+html.bs .bs-input-wrap #OCULTARLOGIN, html.bs .bs-input-wrap #EXIBIRLOGIN { position: absolute; top: 0; right: 0; }
+html.bs .bs-input-btn {
+  position: absolute; top: 3px; right: 3px; width: 40px; height: 40px;
+  display: grid; place-items: center; border: 0; border-radius: 6px;
+  background: transparent; color: var(--bs-muted); cursor: pointer;
+}
+html.bs .bs-input-wrap > div .bs-input-btn { position: static; margin: 3px 3px 0 0; }
+html.bs .bs-input-btn:hover { color: var(--bs-text); background: var(--bs-surface-2); }
+html.bs .bs-input-btn .bs-i { width: 19px; height: 19px; }
+html.bs .bs-btn-block { width: 100%; min-height: 46px; font-size: 15px; margin-top: 4px; }
+html.bs .bs-auth-row { display: flex; justify-content: flex-end; margin-top: -6px; }
+html.bs .bs-link { color: var(--bs-accent) !important; font-weight: 600; font-size: 14px; text-decoration: none !important; }
+html.bs .bs-link:hover { text-decoration: underline !important; }
+
+html.bs .bs-auth-forgot {
+  flex-direction: column; gap: 12px; padding: 16px; margin-top: -4px;
+  border: 1px solid var(--bs-border); border-radius: var(--bs-radius); background: var(--bs-surface);
+  text-align: left;
+}
+html.bs .bs-auth-forgot[style*="block"] { display: flex !important; }
+html.bs .bs-auth-forgot p { margin: 0 !important; font-size: 14px; color: var(--bs-muted); }
+html.bs .bs-auth-forgot .bs-btn { flex: none; }
+html.bs .bs-auth-wait[style*="block"] { display: flex !important; align-items: center; gap: 8px; font-size: 14px; color: var(--bs-muted); }
+html.bs .bs-auth-wait .bs-i { width: 16px; height: 16px; }
+
+html.bs .bs-auth-help { margin-top: 24px; border-top: 1px solid var(--bs-border); padding-top: 14px; font-size: 14px; }
+html.bs .bs-auth-help summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--bs-muted); font-weight: 600; list-style: none; }
+html.bs .bs-auth-help summary::-webkit-details-marker { display: none; }
+html.bs .bs-auth-help summary:hover { color: var(--bs-text); }
+html.bs .bs-auth-help summary .bs-i { width: 17px; height: 17px; }
+html.bs .bs-auth-help > p { margin: 12px 0 !important; color: var(--bs-text); }
+html.bs .bs-auth-help-group { margin-top: 12px; }
+html.bs .bs-auth-help-group h4 { margin: 0 0 6px !important; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--bs-accent); }
+html.bs .bs-auth-help-group ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+html.bs .bs-auth-help-group li {
+  display: inline-flex; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  background: var(--bs-surface-2); font-size: 13px;
+}
+html.bs .bs-auth-msg {
+  display: flex; gap: 10px; padding: 12px 14px; margin-bottom: 18px; border-radius: 8px;
+  background: var(--bs-warn-soft, #FFF4E5); color: var(--bs-text); font-size: 14px;
+}
+html.bs .bs-auth-msg > .bs-i { flex: none; width: 18px; height: 18px; color: var(--bs-warn, #DF4000); margin-top: 2px; }
+html.bs .bs-auth-actions { display: flex; flex-direction: column; gap: 10px; }
+html.bs .bs-auth-foot { display: flex; gap: 20px; justify-content: center; font-size: 13.5px; }
+html.bs .bs-auth-foot a { font-weight: 500 !important; display: inline-flex; align-items: center; gap: 6px; color: var(--bs-muted) !important; text-decoration: none !important; }
+html.bs .bs-auth-foot a:hover { color: var(--bs-text) !important; }
+html.bs .bs-auth-foot .bs-i { width: 14px; height: 14px; }
+
+html.bs .bs-spin { animation: bs-spin 1s linear infinite; }
+@keyframes bs-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 860px) {
+  html.bs .bs-auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  html.bs .bs-auth-brand { padding: 18px 20px; flex-direction: row; align-items: center; }
+  html.bs .bs-auth-brand .bs-brand { font-size: 20px; }
+  html.bs .bs-auth-pitch, html.bs .bs-auth-brand small { display: none; }
+  html.bs .bs-auth-main { padding: 0 20px 24px; }
+  html.bs .bs-auth-top { position: absolute; top: 14px; right: 14px; }
+  html.bs .bs-auth-top .bs-strip-btn { color: #fff; }
+  html.bs .bs-auth-card { margin: 0; padding-top: 28px; }
+}
+html.bs .bs-auth-help-group li b { font-weight: 700 !important; color: var(--bs-accent); }
