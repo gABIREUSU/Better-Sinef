@@ -894,8 +894,15 @@
         }));
     }
 
-    // Mensagens soltas que o servidor coloque na tela (ex.: erro de login)
-    const msgs = $$('#login td.tela > *').filter((n) => !n.matches('.subtitulo, .form, br, center, script') && txt(n));
+    // Mensagens do servidor. Senha errada volta para login.jsp?error=true com uma linha
+    // "Usuário e/ou senha inválidos!" DENTRO da tabela antiga (que fica escondida):
+    // pega o texto dessas linhas, mais qualquer coisa solta fora do formulário.
+    const isMsg = (t) => /inválid|invalid|incorret|bloquead|expirad|erro|tente novamente/i.test(t);
+    const msgs = [
+      ...$$('table.loginform td', form).filter((td) => !td.querySelector('input, a, button, table') && isMsg(txt(td))).map(txt),
+      ...$$('#login td.tela > *').filter((n) => !n.matches('.subtitulo, .form, br, center, script') && txt(n)).map(txt),
+    ].filter((t, i, a) => a.indexOf(t) === i);
+    if (!msgs.length && /[?&]error=true/.test(location.search)) msgs.push('Usuário e/ou senha inválidos.');
 
     const fields = el('div', { class: 'bs-auth-fields', 'data-bsui': '' },
       field('Usuário', el('div', { class: 'bs-input-wrap' },
@@ -912,7 +919,8 @@
     card.append(...[
       el('h1', {}, 'Entrar'),
       el('p', { class: 'bs-sub' }, 'Use seu usuário e senha do SINEF.'),
-      msgs.length ? el('div', { class: 'bs-auth-msg' }, icon('triangle-alert'), el('div', {}, msgs)) : null,
+      msgs.length ? el('div', { class: 'bs-auth-msg', role: 'alert' }, icon('triangle-alert'),
+        el('div', {}, msgs.map((t) => el('div', {}, t.replace(/!+$/, '.'))))) : null,
       form, help].filter(Boolean));
   }
 
