@@ -1,0 +1,537 @@
+@charset "UTF-8";
+/* =========================================================================
+   Better Sinef — tudo aqui vale só com html.bs (dá pra desligar a qualquer hora)
+   ========================================================================= */
+
+html.bs {
+  --bs-bg: #f5f6fa;
+  --bs-surface: #ffffff;
+  --bs-surface-2: #f0f2f7;
+  --bs-border: #e2e5ee;
+  --bs-text: #171b26;
+  --bs-muted: #636b7e;
+  --bs-accent: #4f46e5;
+  --bs-accent-hover: #4338ca;
+  --bs-accent-soft: #eceeff;
+  --bs-on-accent: #ffffff;
+  --bs-ok: #15803d;
+  --bs-ok-soft: #dcfce7;
+  --bs-warn: #b45309;
+  --bs-warn-soft: #fef3c7;
+  --bs-bad: #b91c1c;
+  --bs-bad-soft: #fee2e2;
+  --bs-info: #1d4ed8;
+  --bs-info-soft: #dbeafe;
+  --bs-radius: 14px;
+  --bs-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 2px 6px rgba(16, 24, 40, .06);
+  --bs-font: system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+  --bs-header-h: 58px;
+  --bs-side-w: 276px;
+  color-scheme: light;
+}
+
+/* Tema: data-bs-theme="light" | "dark" no <html>; sem atributo = segue o sistema */
+html.bs[data-bs-theme="dark"] {
+  --bs-bg: #0f1117;
+  --bs-surface: #171a23;
+  --bs-surface-2: #1f2330;
+  --bs-border: #2a2f3d;
+  --bs-text: #e7e9ef;
+  --bs-muted: #9aa1b2;
+  --bs-accent: #8b85ff;
+  --bs-accent-hover: #a29dff;
+  --bs-accent-soft: #25244a;
+  --bs-on-accent: #14123a;
+  --bs-ok: #4ade80;
+  --bs-ok-soft: #12301f;
+  --bs-warn: #fbbf24;
+  --bs-warn-soft: #3a2c0c;
+  --bs-bad: #f87171;
+  --bs-bad-soft: #3b1515;
+  --bs-info: #93c5fd;
+  --bs-info-soft: #172554;
+  --bs-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html.bs:not([data-bs-theme]) {
+    --bs-bg: #0f1117;
+    --bs-surface: #171a23;
+    --bs-surface-2: #1f2330;
+    --bs-border: #2a2f3d;
+    --bs-text: #e7e9ef;
+    --bs-muted: #9aa1b2;
+    --bs-accent: #8b85ff;
+    --bs-accent-hover: #a29dff;
+    --bs-accent-soft: #25244a;
+  --bs-on-accent: #14123a;
+    --bs-ok: #4ade80;
+    --bs-ok-soft: #12301f;
+    --bs-warn: #fbbf24;
+    --bs-warn-soft: #3a2c0c;
+    --bs-bad: #f87171;
+    --bs-bad-soft: #3b1515;
+    --bs-info: #93c5fd;
+    --bs-info-soft: #172554;
+    --bs-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+
+html.bs.bs-loading body { visibility: hidden !important; }
+
+html.bs.bs-shell body {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--bs-bg) !important;
+  color: var(--bs-text);
+  font: 15px/1.5 var(--bs-font);
+  -webkit-font-smoothing: antialiased;
+}
+html.bs.bs-shell .bs-legacy,
+html.bs [data-bs-hide],
+html.bs #bs-app [data-bs-hide] { display: none !important; }
+/* o CSS do site estiliza nav/ul/li genéricos: neutraliza dentro do shell */
+html.bs :where(#bs-app) :where(nav, ul, li, header, aside, main) { background: none; padding: 0; margin: 0; font-size: inherit; float: none; height: auto; border: 0; }
+html.bs #bs-app [hidden] { display: none !important; }
+html.bs #bs-app, html.bs #bs-app * { box-sizing: border-box; }
+
+/* ---------------------------------------------------------------- header */
+html.bs .bs-top {
+  position: sticky; top: 0; z-index: 50;
+  height: var(--bs-header-h);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 18px;
+  background: color-mix(in srgb, var(--bs-surface) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--bs-border);
+}
+html.bs .bs-brand {
+  font-weight: 800; font-size: 19px; letter-spacing: -.03em;
+  color: var(--bs-text); text-decoration: none; margin-right: 8px;
+}
+html.bs .bs-brand span { color: var(--bs-accent); font-weight: 600; margin-right: 1px; }
+html.bs .bs-modules { display: flex; gap: 4px; }
+html.bs .bs-modules a, html.bs .bs-side-modules a {
+  padding: 6px 12px; border-radius: 999px;
+  color: var(--bs-muted); text-decoration: none; font-weight: 500; font-size: 14px; white-space: nowrap;
+}
+html.bs .bs-modules a:hover { background: var(--bs-surface-2); color: var(--bs-text); }
+html.bs .bs-modules a.bs-on, html.bs .bs-side-modules a.bs-on { background: var(--bs-accent-soft); color: var(--bs-accent); }
+html.bs .bs-spacer { flex: 1; }
+html.bs .bs-user { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; }
+html.bs .bs-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--bs-accent); color: var(--bs-on-accent); font-weight: 700; font-size: 12px; letter-spacing: .02em;
+}
+html.bs .bs-iconbtn {
+  display: none; place-items: center;
+  width: 38px; height: 38px; border-radius: 10px; border: 0;
+  background: transparent; color: var(--bs-text); font-size: 20px; cursor: pointer;
+}
+html.bs .bs-iconbtn:hover { background: var(--bs-surface-2); }
+html.bs .bs-iconbtn.bs-theme { display: grid; font-size: 17px; }
+html.bs .bs-ghost {
+  appearance: none; border: 1px solid var(--bs-border); background: transparent;
+  color: var(--bs-muted); font: 500 13px var(--bs-font);
+  padding: 6px 12px; border-radius: 999px; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+html.bs .bs-ghost:hover { color: var(--bs-text); background: var(--bs-surface-2); }
+html.bs .bs-small { font-size: 12px; padding: 4px 10px; }
+
+/* ---------------------------------------------------------------- layout */
+html.bs .bs-layout {
+  display: grid;
+  grid-template-columns: var(--bs-side-w) minmax(0, 1fr);
+  min-height: calc(100vh - var(--bs-header-h));
+}
+html.bs .bs-main {
+  padding: 28px clamp(16px, 3.5vw, 44px) 60px;
+  max-width: 1240px; width: 100%;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------- sidebar */
+html.bs .bs-side {
+  position: sticky; top: var(--bs-header-h);
+  height: calc(100vh - var(--bs-header-h));
+  overflow-y: auto;
+  padding: 14px 12px 40px;
+  background: var(--bs-surface);
+  border-right: 1px solid var(--bs-border);
+  font-size: 14px;
+}
+html.bs .bs-search {
+  width: 100%; height: 40px; padding: 0 12px;
+  border: 1px solid var(--bs-border); border-radius: 10px;
+  background: var(--bs-surface-2); color: var(--bs-text); font: inherit;
+  margin-bottom: 10px; outline: none;
+}
+html.bs .bs-search:focus { border-color: var(--bs-accent); box-shadow: 0 0 0 3px var(--bs-accent-soft); background: var(--bs-surface); }
+html.bs .bs-side-modules { display: none; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+html.bs .bs-tree, html.bs .bs-results { list-style: none; margin: 0; padding: 0; }
+html.bs .bs-tree .bs-tree { padding-left: 14px; margin: 2px 0 6px 12px; border-left: 1px solid var(--bs-border); }
+html.bs .bs-tree summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 8px; font-weight: 600; color: var(--bs-text);
+}
+html.bs .bs-tree summary::-webkit-details-marker { display: none; }
+html.bs .bs-tree summary::after { content: "\203A"; margin-left: auto; color: var(--bs-muted); transition: transform .15s; }
+html.bs .bs-tree details[open] > summary::after { transform: rotate(90deg); }
+html.bs .bs-tree summary:hover, html.bs .bs-tree a:hover, html.bs .bs-results a:hover { background: var(--bs-surface-2); }
+html.bs .bs-tree .bs-tree summary { font-weight: 500; }
+html.bs .bs-ico { width: 20px; text-align: center; }
+html.bs .bs-tree a, html.bs .bs-results a {
+  display: block; padding: 6px 10px; border-radius: 8px;
+  color: var(--bs-text); text-decoration: none; line-height: 1.35;
+}
+html.bs .bs-tree > li > a { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+html.bs .bs-tree :is(a, summary) { font-size: 14px; }
+html.bs .bs-tree a.bs-current { background: var(--bs-accent-soft); color: var(--bs-accent); font-weight: 600; }
+html.bs .bs-results small { display: block; color: var(--bs-muted); font-size: 12px; }
+html.bs .bs-noresult { padding: 8px 10px; color: var(--bs-muted); }
+html.bs .bs-scrim { display: none; }
+
+/* ------------------------------------------------------------- responsivo */
+@media (max-width: 960px) {
+  html.bs .bs-layout { grid-template-columns: minmax(0, 1fr); }
+  html.bs .bs-side {
+    position: fixed; z-index: 70; top: 0; left: 0; bottom: 0;
+    height: 100%; width: min(86vw, 330px);
+    transform: translateX(-105%); transition: transform .22s ease;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+    padding-top: 16px;
+  }
+  html.bs.bs-nav-open .bs-side { transform: none; }
+  html.bs.bs-nav-open .bs-scrim { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(10, 12, 20, .45); }
+  html.bs .bs-iconbtn { display: grid; }
+  html.bs .bs-modules { display: none; }
+  html.bs .bs-side-modules { display: flex; }
+}
+@media (max-width: 560px) {
+  html.bs .bs-top { padding: 0 10px; gap: 6px; }
+  html.bs .bs-username, html.bs .bs-top .bs-ghost[title] { display: none; }
+  html.bs .bs-main { padding: 20px 14px 48px; }
+  html.bs .bs-pagehead h1 { font-size: 22px !important; }
+}
+
+/* ----------------------------------------------------- cabeçalho da página */
+html.bs .bs-pagehead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 22px; }
+html.bs .bs-pagehead h1 { margin: 0; font-size: 27px; line-height: 1.2; font-weight: 750; letter-spacing: -.02em; color: var(--bs-text); }
+html.bs .bs-pagehead .bs-sub { flex-basis: 100%; margin: 0; color: var(--bs-muted); }
+html.bs [data-bs="help"] {
+  float: none !important; width: 28px; height: 28px; padding: 6px; border-radius: 50%;
+  background: var(--bs-surface-2) !important; cursor: pointer;
+}
+
+/* =========================================================================
+   CONTEÚDO ORIGINAL DO SINEF (dentro de .bs-main)
+   Elementos criados pela extensão têm classe bs-* e ficam fora do reset.
+   ========================================================================= */
+html.bs .bs-main :is(table, thead, tbody, tfoot, tr, td, th, div, span, font, fieldset, center, p, b, strong, label, ul, li, form, legend):not([class*="bs-"]):where(:not([data-bsui] *)) {
+  background-color: transparent !important;
+  background-image: none !important;
+  font-family: inherit !important;
+  color: inherit;
+}
+html.bs .bs-main :is(table, td, th, font, span, div, label, center, p):not([class*="bs-"]):where(:not([data-bsui] *)) { font-size: inherit !important; }
+html.bs .bs-main font { color: inherit !important; }
+html.bs .bs-main table:not([class*="bs-"]) { border-color: var(--bs-border) !important; }
+html.bs .bs-main a:not([class*="bs-"]) { color: var(--bs-accent) !important; text-decoration: none; }
+html.bs .bs-main a:not([class*="bs-"]):hover { text-decoration: underline; }
+html.bs .bs-main img[src*="bot_aviso"],
+html.bs .bs-main img[src*="marcacao.gif"],
+html.bs .bs-main img[src*="blank.gif"] { display: none !important; }
+html.bs .bs-main hr { border: 0; border-top: 1px solid var(--bs-border); }
+
+/* tabelas de layout → blocos */
+html.bs .bs-main table[data-bs="flat"],
+html.bs .bs-main table[data-bs="flat"] > :is(tbody, thead, tfoot),
+html.bs .bs-main table[data-bs="flat"] > :is(tbody, thead, tfoot) > tr,
+html.bs .bs-main table[data-bs="flat"] > :is(tbody, thead, tfoot) > tr > :is(td, th) {
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+html.bs .bs-main table[data-bs="flat"] > :is(tbody, thead, tfoot) > tr > :is(td, th) { text-align: left; }
+
+/* linha rótulo + campo */
+html.bs .bs-main tr[data-bs="row"] {
+  display: grid !important;
+  grid-template-columns: minmax(110px, 180px) minmax(0, 1fr);
+  align-items: center; gap: 6px 16px; padding: 7px 0 !important;
+}
+html.bs .bs-main tr[data-bs="row"] > td { display: block !important; width: auto !important; padding: 0 !important; }
+/* vários campos numa linha */
+html.bs .bs-main tr[data-bs="multi"] > td {
+  display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 0 !important;
+}
+html.bs .bs-main tr[data-bs="multi"] > td > :is(input, select) { width: auto !important; flex: 0 1 190px; }
+html.bs .bs-main tr[data-bs="multi"] > td > label:not(:first-child) { margin-left: 8px; }
+html.bs .bs-main label:not([class*="bs-"]) { font-weight: 600; font-size: 14px !important; color: var(--bs-text); }
+html.bs .bs-main .requiredMark { color: var(--bs-bad) !important; margin-left: 4px; }
+html.bs .bs-main fieldset { border: 0 !important; margin: 0 !important; padding: 0 !important; min-width: 0; }
+@media (max-width: 640px) {
+  html.bs .bs-main tr[data-bs="row"] { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+}
+
+/* campos */
+html.bs .bs-main :is(input:not([type]), input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="date"], input[type="file"], select, textarea) {
+  font: 15px var(--bs-font) !important;
+  color: var(--bs-text) !important;
+  background: var(--bs-surface) !important;
+  border: 1px solid var(--bs-border) !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  min-height: 42px;
+  width: 100% !important; max-width: 560px;
+  box-shadow: none !important;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+html.bs .bs-main select { cursor: pointer; }
+html.bs .bs-main textarea { min-height: 110px; }
+html.bs .bs-main :is(input, select, textarea):focus {
+  border-color: var(--bs-accent) !important;
+  box-shadow: 0 0 0 3px var(--bs-accent-soft) !important;
+}
+
+/* botões */
+html.bs .bs-main :is(button:not([class*="bs-"]), input[type="button"], input[type="submit"]) {
+  appearance: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 9px 18px !important;
+  font: 600 14px var(--bs-font) !important;
+  color: var(--bs-on-accent) !important;
+  background: var(--bs-accent) !important;
+  border: 0 !important; border-radius: 10px !important;
+  cursor: pointer; margin: 4px 8px 4px 0;
+  transition: background .15s, transform .05s;
+}
+html.bs .bs-main :is(button:not([class*="bs-"]), input[type="button"], input[type="submit"]):hover { background: var(--bs-accent-hover) !important; }
+html.bs .bs-main :is(button:not([class*="bs-"]), input[type="button"], input[type="submit"]):active { transform: translateY(1px); }
+html.bs .bs-main button img { width: 16px; height: 16px; filter: brightness(10); }
+
+/* blocos do framework */
+html.bs .bs-main table.janelaFiltro {
+  background: var(--bs-surface) !important;
+  border: 1px solid var(--bs-border) !important;
+  border-radius: var(--bs-radius);
+  box-shadow: var(--bs-shadow);
+  padding: 16px 20px !important;
+  margin-bottom: 22px;
+}
+html.bs .bs-main .barraAcaoListagem { margin-bottom: 16px; }
+html.bs .bs-main td.barraTituloListagem { font-size: 18px !important; font-weight: 700; padding: 12px 0 6px !important; }
+html.bs .bs-main .paginacao { padding: 12px 0 !important; text-align: center; }
+html.bs .bs-main .paginacao a { display: inline-block; padding: 4px 10px; border-radius: 8px; }
+
+/* tabelas de dados */
+html.bs .bs-scroll {
+  overflow-x: auto; max-width: 100%;
+  background: var(--bs-surface);
+  border: 1px solid var(--bs-border); border-radius: var(--bs-radius);
+  box-shadow: var(--bs-shadow);
+  margin-bottom: 18px;
+}
+html.bs .bs-scroll > table { width: 100% !important; border-collapse: collapse !important; border-spacing: 0 !important; border: 0 !important; }
+html.bs .bs-main .bs-scroll :is(th, td) { padding: 10px 12px !important; font-size: 14px !important; vertical-align: middle; }
+html.bs .bs-main .bs-scroll table table :is(th, td) { padding: 4px 6px !important; }
+html.bs .bs-main :is(.listagemHeader > td, .listagemHeader > th, table.dataGrid th) {
+  background: var(--bs-surface-2) !important;
+  color: var(--bs-muted) !important;
+  font-weight: 600 !important; font-size: 13px !important;
+  text-align: left; white-space: nowrap;
+}
+html.bs .bs-main table.dataGrid thead td { background: var(--bs-surface-2) !important; color: var(--bs-muted) !important; font-weight: 600; }
+html.bs .bs-main .listagemHeader a, html.bs .bs-main a.order { color: inherit !important; }
+html.bs .bs-main table.dataGrid { font-size: 14px !important; }
+html.bs .bs-main table.dataGrid tbody td { border-top: 1px solid var(--bs-border) !important; }
+html.bs .bs-main table.dataGrid tbody tr:hover > td,
+html.bs .bs-main tr[class*="listagemBody"]:hover > td { background: var(--bs-accent-soft) !important; }
+html.bs .bs-main tr.listagemBody2 > td, html.bs .bs-main tr.dataGridBody2 > td { background: color-mix(in srgb, var(--bs-surface-2) 50%, transparent) !important; }
+html.bs .bs-empty {
+  padding: 36px 16px; text-align: center; color: var(--bs-muted);
+  border: 1px dashed var(--bs-border); border-radius: var(--bs-radius);
+  margin: -8px 0 18px;
+}
+html.bs .bs-scroll:has(+ .bs-empty) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+html.bs .bs-scroll + .bs-empty { margin-top: -19px; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; background: var(--bs-surface); }
+
+@media (max-width: 720px) {
+  html.bs .bs-scroll:has(> table.dataGrid) { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+  html.bs .bs-main table.dataGrid thead { display: none !important; }
+  html.bs .bs-main table.dataGrid,
+  html.bs .bs-main table.dataGrid tbody,
+  html.bs .bs-main table.dataGrid tr,
+  html.bs .bs-main table.dataGrid td { display: block !important; width: auto !important; }
+  html.bs .bs-main table.dataGrid tbody tr {
+    background: var(--bs-surface) !important;
+    border: 1px solid var(--bs-border); border-radius: 12px;
+    padding: 8px 14px; margin-bottom: 12px;
+  }
+  html.bs .bs-main table.dataGrid tbody td {
+    display: flex !important; justify-content: space-between; gap: 14px;
+    border: 0 !important; padding: 6px 0 !important; text-align: right !important;
+  }
+  html.bs .bs-main table.dataGrid tbody td[data-label]::before {
+    content: attr(data-label); color: var(--bs-muted); font-weight: 500; text-align: left;
+  }
+  html.bs .bs-scroll + .bs-empty { margin-top: 0; border-top: 1px dashed var(--bs-border); border-radius: var(--bs-radius); }
+}
+
+/* mensagens do servidor */
+html.bs .bs-main .messageblock ul { list-style: none; margin: 0 0 18px; padding: 0; }
+html.bs .bs-main .messageblock li {
+  margin-bottom: 8px; text-align: left; font-weight: 500;
+  padding: 12px 16px; border-radius: 12px;
+  background: var(--bs-info-soft) !important; color: var(--bs-info);
+  border: 1px solid color-mix(in srgb, var(--bs-info) 25%, transparent);
+}
+html.bs .bs-main .messageblock li:is(.error, :has(.error)) { background: var(--bs-bad-soft) !important; color: var(--bs-bad); }
+
+/* janela de ajuda do SINEF */
+html.bs #divhelp:not(:empty) {
+  position: fixed !important; top: 50% !important; left: 50% !important;
+  transform: translate(-50%, -50%);
+  z-index: 200; width: min(560px, 92vw); max-height: 80vh; overflow: auto;
+  background: var(--bs-surface) !important; color: var(--bs-text);
+  border: 1px solid var(--bs-border); border-radius: var(--bs-radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+  padding: 18px;
+}
+html.bs #divhelp img[src*="sair"] { cursor: pointer; float: right; }
+
+/* "Carregando..." */
+html.bs #loadmsg {
+  position: fixed !important; top: calc(var(--bs-header-h) + 10px) !important; left: 50% !important;
+  transform: translateX(-50%); z-index: 300;
+  background: var(--bs-text) !important; color: var(--bs-bg) !important;
+  padding: 8px 16px !important; border-radius: 999px; font: 600 13px var(--bs-font) !important;
+  border: 0 !important; box-shadow: var(--bs-shadow);
+}
+
+/* calendário (#fc) */
+html.bs #fc {
+  background: var(--bs-surface) !important; color: var(--bs-text);
+  border: 1px solid var(--bs-border) !important; border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18); font-family: var(--bs-font);
+  border-collapse: separate !important; overflow: hidden; padding: 6px;
+}
+html.bs #fc td { font-family: var(--bs-font) !important; border-radius: 6px; }
+
+/* "Aguarde..." dos relatórios */
+html.bs .bs-main #aguarde { color: var(--bs-muted); font-size: 13px !important; margin-top: 8px; }
+
+/* =========================================================================
+   COMPONENTES DA EXTENSÃO
+   ========================================================================= */
+html.bs .bs-card {
+  background: var(--bs-surface);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius);
+  box-shadow: var(--bs-shadow);
+  padding: 16px 18px;
+}
+html.bs .bs-section { margin-bottom: 30px; }
+html.bs .bs-section > h2 {
+  font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--bs-muted); margin: 0 0 12px; font-weight: 700;
+}
+html.bs .bs-muted { color: var(--bs-muted); margin: 6px 0 0; font-size: 14px; }
+
+/* atalhos */
+html.bs .bs-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+html.bs .bs-tile {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; min-height: 58px;
+  background: var(--bs-surface); border: 1px solid var(--bs-border); border-radius: 12px;
+  color: var(--bs-text) !important; text-decoration: none !important; font-weight: 550; font-size: 14px; line-height: 1.3;
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+html.bs .bs-tile:hover { border-color: var(--bs-accent); transform: translateY(-1px); box-shadow: var(--bs-shadow); }
+html.bs .bs-tile-ico {
+  flex: none; width: 34px; height: 34px; border-radius: 9px;
+  display: grid; place-items: center; font-size: 18px; background: var(--bs-accent-soft);
+}
+
+/* avisos */
+html.bs .bs-avisos { display: grid; gap: 12px; }
+html.bs .bs-aviso { font-size: 14px; line-height: 1.55; }
+html.bs .bs-aviso table[data-bs="flat"] > tbody > tr > td { padding: 2px 0 !important; }
+html.bs .bs-aviso a.documentolink {
+  display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 8px;
+  padding: 4px 10px; border-radius: 8px; background: var(--bs-accent-soft) !important; font-size: 13px;
+}
+html.bs .bs-aviso a.documentolink::before { content: "\1F4CE"; }
+html.bs .bs-aviso img { max-width: 100%; height: auto; border-radius: 8px; }
+
+/* serviços */
+html.bs .bs-services { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+html.bs .bs-main a.bs-service {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 10px; min-height: 104px;
+  background: #fff !important; border: 1px solid var(--bs-border); border-radius: 12px;
+  color: #1f2430 !important; text-decoration: none !important; text-align: center;
+  transition: border-color .15s, transform .15s;
+}
+html.bs .bs-main a.bs-service:hover { border-color: var(--bs-accent); transform: translateY(-1px); }
+html.bs .bs-service img { max-width: 100%; max-height: 44px; width: auto !important; height: auto !important; object-fit: contain; }
+html.bs .bs-service-label { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+
+/* conta */
+html.bs .bs-account { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+html.bs .bs-account > a { font-weight: 600; }
+html.bs .bs-account > a::before { content: "\1F511\00A0"; }
+html.bs .bs-account table { width: 100%; }
+
+html.bs .bs-foot { color: var(--bs-muted); font-size: 12.5px; padding-top: 10px; border-top: 1px solid var(--bs-border); }
+
+/* chips / badges */
+html.bs .bs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+html.bs .bs-chip {
+  padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: var(--bs-surface); border: 1px solid var(--bs-border); color: var(--bs-muted);
+}
+html.bs .bs-chip.bs-warn { background: var(--bs-warn-soft); color: var(--bs-warn); border-color: transparent; }
+html.bs .bs-badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+html.bs .bs-badge.bs-ok { background: var(--bs-ok-soft); color: var(--bs-ok); }
+html.bs .bs-badge.bs-bad { background: var(--bs-bad-soft); color: var(--bs-bad); }
+html.bs .bs-badge.bs-info { background: var(--bs-info-soft); color: var(--bs-info); }
+
+/* notas e faltas */
+html.bs .bs-notas { margin: 6px 0 22px; }
+html.bs .bs-notas-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+html.bs .bs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+@media (max-width: 400px) { html.bs .bs-cards { grid-template-columns: minmax(0, 1fr); } }
+html.bs .bs-disc { display: flex; flex-direction: column; gap: 12px; }
+html.bs .bs-disc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+html.bs .bs-disc-head h3 { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 700; }
+html.bs .bs-meta { margin-top: -8px; color: var(--bs-muted); font-size: 13px; }
+html.bs .bs-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+html.bs .bs-stat-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--bs-muted); margin-bottom: 6px; }
+html.bs .bs-stat-top b { font-size: 22px; color: var(--bs-text); font-weight: 750; letter-spacing: -.02em; }
+html.bs .bs-stat-top small { font-size: 12px; color: var(--bs-muted); font-weight: 500; }
+html.bs .bs-bar { height: 7px; border-radius: 99px; background: var(--bs-surface-2); overflow: hidden; }
+html.bs .bs-bar i { display: block; height: 100%; border-radius: inherit; background: var(--bs-accent); }
+html.bs .bs-stat.bs-ok .bs-bar i { background: var(--bs-ok); }
+html.bs .bs-stat.bs-warn .bs-bar i { background: var(--bs-warn); }
+html.bs .bs-stat.bs-warn .bs-stat-top b { color: var(--bs-warn); }
+html.bs .bs-stat.bs-bad .bs-bar i { background: var(--bs-bad); }
+html.bs .bs-stat.bs-bad .bs-stat-top b { color: var(--bs-bad); }
+html.bs .bs-grades { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+html.bs .bs-grades li {
+  display: flex; flex-direction: column; padding: 6px 10px; border-radius: 10px;
+  background: var(--bs-surface-2); min-width: 72px;
+}
+html.bs .bs-grades li span { font-size: 11.5px; color: var(--bs-muted); }
+html.bs .bs-grades li :is(a, b) { font-size: 15px; font-weight: 700; color: var(--bs-text) !important; }
+html.bs .bs-grades li a:hover { color: var(--bs-accent) !important; text-decoration: none; }
+html.bs .bs-months summary { cursor: pointer; font-size: 13px; color: var(--bs-muted); }
+html.bs .bs-months div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+html.bs .bs-months span { font-size: 12.5px; padding: 3px 8px; border-radius: 8px; background: var(--bs-surface-2); color: var(--bs-muted); }
+html.bs .bs-months b { color: var(--bs-text); }

@@ -1,0 +1,17 @@
+# Páginas salvas do SINEF têm dados pessoais (nome, PIX, matrícula): nunca versionar
+*.html
+*_files/
+*.har
+
+# Pacotes gerados
+*.zip
+*.xpi
+*.crx
+*.pem
+dist/
+
+# Sistema/editor
+.DS_Store
+.vscode/
+.idea/
+node_modules/
