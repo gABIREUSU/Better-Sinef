@@ -67,7 +67,7 @@ Envie `dist/better-sinef-<versão>-chrome.zip` (Chrome e Edge) ou `-firefox.zip`
 **Justificativa de permissões:**
 
 A versão publicada não pede nenhuma permissão (`permissions` e `host_permissions` saem no build).
-Os scripts de conteúdo rodam só em `https://sinef.fumec.br/sinef/*`, `/jsp/*` e `/loginServlet*`. Se o painel pedir justificativa para o acesso ao site:
+Os scripts de conteúdo rodam só em `https://sinef.fumec.br/sinef`, `/sinef/*`, `/aluno/*`, `/jsp/*` e `/loginServlet*`. Se o painel pedir justificativa para o acesso ao site:
 
 > A extensão precisa rodar nas páginas do SINEF (sinef.fumec.br) para reorganizar o visual delas. Ela não roda em nenhum outro site.
 
