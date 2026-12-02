@@ -1,18 +1,30 @@
 {
   "manifest_version": 3,
   "name": "Better Sinef",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Interface nova, responsiva e com tema claro/escuro para o SINEF (FUMEC). Só troca o visual: tudo continua rodando no sistema original.",
   "content_scripts": [
     {
       "matches": ["https://sinef.fumec.br/sinef/*"],
-      "js": ["loader.js"],
+      "js": ["src/early.js"],
+      "css": ["src/style.css"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["https://sinef.fumec.br/sinef/*"],
+      "js": ["src/main.js", "dev/hot-reload.js"],
+      "run_at": "document_end"
     }
   ],
+  "background": {
+    "service_worker": "dev/service-worker.js",
+    "scripts": ["dev/service-worker.js"]
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://sinef.fumec.br/*"],
   "web_accessible_resources": [
     {
-      "resources": ["src/*"],
+      "resources": ["src/*", "manifest.json"],
       "matches": ["https://sinef.fumec.br/*"]
     }
   ],

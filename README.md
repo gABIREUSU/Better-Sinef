@@ -11,11 +11,14 @@ então tudo continua sendo processado pelo próprio SINEF.
 
 ```
 better-sinef/
-├─ manifest.json   extensão (Chrome/Brave/Edge/Firefox)
-├─ loader.js       único arquivo que o navegador guarda em cache: injeta src/* na página
-└─ src/
-   ├─ main.js      toda a lógica (não usa nenhuma API de extensão: roda igual em userscript/app)
-   └─ style.css    todo o visual
+├─ manifest.json
+├─ src/                    o produto (não usa API de extensão: dá pra portar pra userscript/app)
+│  ├─ early.js            roda antes da página: liga o CSS e o tema, evita o "flash" da UI antiga
+│  ├─ main.js             toda a lógica
+│  └─ style.css           todo o visual
+└─ dev/                    só para desenvolvimento
+   ├─ hot-reload.js       vigia os arquivos e pede o reload quando algo muda
+   └─ service-worker.js   recarrega a extensão e as abas do SINEF
 ```
 
 ## Instalar (uma vez só)
@@ -26,11 +29,9 @@ better-sinef/
 
 ## Desenvolver
 
-- Editou `src/main.js` ou `src/style.css`? É só recarregar a página do SINEF, sem reinstalar nada.
-- **Live reload:** no console do SINEF (F12), rode `localStorage.setItem('bs-dev', '1')` e recarregue.
-  A partir daí, salvar o CSS aplica na hora, e salvar o JS recarrega a página.
-  Para desligar: `localStorage.removeItem('bs-dev')`.
-- Só mexeu em `loader.js` ou `manifest.json`? Aí precisa clicar no ↻ da extensão em `brave://extensions`.
+Com a extensão carregada sem compactação, deixe uma aba do SINEF aberta e edite qualquer arquivo:
+a extensão percebe a mudança em até 1 segundo, se recarrega sozinha e atualiza a aba.
+Não precisa reinstalar nem clicar em nada. Instalada pela loja, o auto-reload fica desligado.
 
 ## Usar
 

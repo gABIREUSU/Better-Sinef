@@ -33,7 +33,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const txt = (n) => (n ? n.textContent : '').replace(/\s+/g, ' ').trim();
-  const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const norm = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const num = (s) => {
     const v = parseFloat(String(s).replace(/\./g, '').replace(',', '.'));
     return Number.isFinite(v) ? v : null;
@@ -135,7 +135,7 @@
   // ---------- usuário ----------
   function findUser() {
     let name = '';
-    const m = /OL[ÁA],\s+([A-ZÀ-Ý][A-ZÀ-Ý ]+[A-ZÀ-Ý])/.exec(document.body.textContent);
+    const m = /OL[\u00C1A],\s+([A-Z\u00C0-\u00DD][A-Z\u00C0-\u00DD ]+[A-Z\u00C0-\u00DD])/.exec(document.body.textContent);
     if (m) name = m[1];
     if (!name) {
       const f = $('table.listagem > tbody > tr:first-child font');
