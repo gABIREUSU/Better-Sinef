@@ -3,7 +3,8 @@ const api = globalThis.browser || globalThis.chrome;
 
 api.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg && msg.type === 'bs-is-dev') {
-    api.management.getSelf().then((me) => reply(me.installType === 'development'));
+    if (typeof api.management?.getSelf !== 'function') { reply(false); return; }
+    api.management.getSelf().then((me) => reply(me.installType === 'development')).catch(() => reply(false));
     return true; // resposta assíncrona
   }
   if (msg && msg.type === 'bs-reload') {

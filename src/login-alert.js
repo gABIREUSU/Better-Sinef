@@ -6,7 +6,27 @@
 // sessionStorage e o main.js mostra ela na tela seguinte, já no visual novo.
 // Se a página não sair do lugar (não houve redirecionamento), mostra o alert original.
 (() => {
-  if (localStorage.getItem('bs-off') === '1') return;
+  'use strict';
+  if (window.top !== window) return;
+  try { if (localStorage.getItem('bs-off') === '1') return; } catch { /* ignora */ }
+  const rt = (globalThis.browser || globalThis.chrome)?.runtime;
+  if (typeof rt?.getURL === 'function') {
+    const h = document.documentElement;
+    if (h.dataset.bsAlertBridge) return;
+    const url = rt.getURL('src/login-alert.js');
+    if (!/^(safari-web|chrome|moz)-extension:\/\//.test(url)) return;
+    h.dataset.bsAlertBridge = '1';
+    // Fallback para versões do Safari que ignoram content_scripts.world:"MAIN":
+    // reinjeta este arquivo no mundo da página via URL da extensão.
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = s.onerror = () => s.remove();
+    (document.head || h).append(s);
+    return;
+  }
+  const FLAG = Symbol.for('bs-login-alert');
+  if (window[FLAG]) return;
+  window[FLAG] = true;
   const KEY = 'bs-pending-alerts';
   const nativeAlert = window.alert.bind(window);
   const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
