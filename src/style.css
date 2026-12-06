@@ -4,6 +4,7 @@
    Identidade visual baseada no site da FUMEC: azul #00629E, fonte Figtree.
    ========================================================================= */
 
+/* bs-fonts:start */
 /* Figtree (SIL OFL 1.1, ver src/fonts/OFL.txt), embutida na extensão */
 @font-face {
   font-family: "Figtree";
@@ -23,6 +24,7 @@
        url("moz-extension://__MSG_@@extension_id__/src/fonts/figtree-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+/* bs-fonts:end */
 
 html.bs {
   /* marca FUMEC */
@@ -114,6 +116,7 @@ html.bs[data-bs-theme="dark"] {
   }
 }
 
+html.bs.bs-loading, html.bs.bs-shell { background: var(--bs-bg); }
 html.bs.bs-loading body { visibility: hidden !important; }
 
 html.bs.bs-shell body {
@@ -132,7 +135,8 @@ html.bs #bs-app, html.bs #bs-app * { box-sizing: border-box; }
 /* o CSS do site estiliza nav/ul/li genéricos: neutraliza dentro do shell */
 html.bs :where(#bs-app) :where(nav, ul, li, header, aside, main, h4) { background: none; padding: 0; margin: 0; font-size: inherit; float: none; height: auto; border: 0; }
 html.bs :where(#bs-app) :where(ul) { list-style: none; }
-html.bs.bs-palette-open, html.bs.bs-drawer-open { overflow: hidden; }
+html.bs.bs-palette-open, html.bs.bs-drawer-open, html.bs.bs-modal-open,
+html.bs.bs-palette-open body, html.bs.bs-drawer-open body, html.bs.bs-modal-open body { overflow: hidden; }
 
 /* ícones (Lucide) */
 html.bs .bs-i { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
@@ -207,7 +211,7 @@ html.bs .bs-nav li.bs-open .bs-caret { transform: rotate(180deg); }
 
 /* painel que abre abaixo da categoria */
 html.bs .bs-panel {
-  display: none; position: absolute; top: 100%; left: 0; z-index: 60;
+  display: none; position: absolute; top: 100%; left: var(--bs-panel-x, 0px); z-index: 60;
   min-width: 280px; max-width: min(860px, calc(100vw - 32px));
   background: var(--bs-surface); color: var(--bs-text);
   border: 1px solid var(--bs-border); border-top: 0; border-radius: 0 0 var(--bs-radius) var(--bs-radius);
@@ -252,7 +256,7 @@ html.bs .bs-searchbtn kbd, html.bs .bs-palette kbd {
 /* ------------------------------------------------------- busca (Ctrl+K) */
 html.bs .bs-palette {
   position: fixed; inset: 0; z-index: 400;
-  background: rgba(0, 20, 36, .5); backdrop-filter: blur(2px);
+  background: rgba(0, 20, 36, .5); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   display: flex; align-items: flex-start; justify-content: center;
   padding: 12vh 16px 16px;
 }
@@ -267,11 +271,14 @@ html.bs .bs-palette-field {
   border-bottom: 1px solid var(--bs-border); color: var(--bs-muted);
 }
 html.bs .bs-palette-input {
+  appearance: none; -webkit-appearance: none;
   flex: 1; min-width: 0; height: 56px; border: 0; outline: none; background: transparent;
   color: var(--bs-text); font: 500 17px var(--bs-font);
 }
+html.bs .bs-palette-input::-webkit-search-decoration,
+html.bs .bs-palette-input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 html.bs .bs-palette kbd { background: var(--bs-surface-2); color: var(--bs-muted); }
-html.bs .bs-palette-list { overflow-y: auto; padding: 6px !important; }
+html.bs .bs-palette-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px !important; }
 html.bs .bs-palette-list a {
   display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px;
   color: var(--bs-text); text-decoration: none;
@@ -290,13 +297,14 @@ html.bs .bs-palette-empty { padding: 24px; text-align: center; color: var(--bs-m
 /* ------------------------------------------------------- gaveta (celular) */
 html.bs .bs-drawer {
   position: fixed; z-index: 300; top: 0; left: 0; bottom: 0;
-  width: min(88vw, 360px); overflow-y: auto;
+  width: min(88vw, 360px); overflow-y: auto; overscroll-behavior: contain;
   background: var(--bs-surface); color: var(--bs-text);
-  transform: translateX(-105%); transition: transform .22s ease;
+  transform: translateX(-105%); visibility: hidden;
+  transition: transform .22s ease, visibility 0s linear .22s;
   box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
   padding-bottom: 32px !important;
 }
-html.bs.bs-drawer-open .bs-drawer { transform: none; }
+html.bs.bs-drawer-open .bs-drawer { transform: none; visibility: visible; transition: transform .22s ease; }
 html.bs .bs-scrim { display: none; }
 html.bs.bs-drawer-open .bs-scrim { display: block; position: fixed; inset: 0; z-index: 250; background: rgba(0, 20, 36, .5); }
 html.bs .bs-drawer-top {
@@ -467,7 +475,7 @@ html.bs .bs-main .paginacao a { display: inline-block; padding: 4px 10px; border
 
 /* tabelas de dados */
 html.bs .bs-scroll {
-  overflow-x: auto; max-width: 100%;
+  overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%;
   background: var(--bs-surface);
   border: 1px solid var(--bs-border); border-radius: var(--bs-radius);
   box-shadow: var(--bs-shadow);
@@ -685,16 +693,16 @@ html.bs .bs-ghost {
 html.bs .bs-ghost:hover { color: var(--bs-accent); border-color: var(--bs-accent); }
 
 /* ------------------------------------------------ modal (popups do SINEF) */
-html.bs.bs-modal-open { overflow: hidden; }
 html.bs .bs-modal {
   position: fixed; inset: 0; z-index: 500;
   display: flex; align-items: center; justify-content: center; padding: 16px;
-  background: rgba(0, 20, 36, .55); backdrop-filter: blur(3px);
+  background: rgba(0, 20, 36, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
   opacity: 0; transition: opacity .18s ease;
 }
 html.bs .bs-modal.bs-in { opacity: 1; }
 html.bs .bs-modal-box {
-  position: relative; width: min(400px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  position: relative; width: min(400px, 100%); max-height: calc(100vh - 32px);
+  overflow: auto; overscroll-behavior: contain;
   background: var(--bs-surface); color: var(--bs-text);
   border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
   transform: translateY(10px) scale(.98); transition: transform .18s ease;
@@ -883,3 +891,19 @@ html.bs .bs-notice-x {
 }
 html.bs .bs-notice-x:hover { background: var(--bs-surface-2); color: var(--bs-text); }
 html.bs .bs-notice-x .bs-i { width: 17px; height: 17px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.bs #bs-app *, html.bs #bs-app *::before, html.bs #bs-app *::after { transition-duration: .01ms !important; }
+}
+@media print {
+  html.bs, html.bs[data-bs-theme="dark"] {
+    --bs-bg: #FFFFFF; --bs-surface: #FFFFFF; --bs-surface-2: #F3F6F9;
+    --bs-border: #CBD5E1; --bs-text: #0E1C29; --bs-muted: #475569;
+    --bs-shadow: none; color-scheme: light;
+  }
+  html.bs .bs-header, html.bs .bs-drawer, html.bs .bs-scrim, html.bs .bs-palette,
+  html.bs .bs-modal, html.bs .bs-help-btn, html.bs .bs-notas-bar button { display: none !important; }
+  html.bs .bs-main { max-width: none; padding: 0; }
+  html.bs .bs-scroll { overflow: visible; box-shadow: none; }
+  html.bs .bs-card { break-inside: avoid; box-shadow: none; }
+}

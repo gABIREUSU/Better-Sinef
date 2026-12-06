@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Versão" src="https://img.shields.io/github/manifest-json/v/gABIREUSU/Better-Sinef?label=vers%C3%A3o&color=00629E">
-  <img alt="Chrome, Edge, Brave e Firefox" src="https://img.shields.io/badge/navegadores-Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave%20%C2%B7%20Firefox-002746">
+  <img alt="Chrome, Edge, Brave, Firefox e Safari" src="https://img.shields.io/badge/navegadores-Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave%20%C2%B7%20Firefox%20%C2%B7%20Safari-002746">
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-B3FC47"></a>
 </p>
 
@@ -44,7 +44,10 @@ Por enquanto a extensão não está nas lojas. Para instalar pelo código:
    **Modo do desenvolvedor** e clique em **Carregar sem compactação**. Escolha a pasta do projeto.
 3. **Firefox:** abra `about:debugging#/runtime/this-firefox`, clique em **Carregar extensão temporária…**
    e escolha o `manifest.json`. (No Firefox ela some quando o navegador fecha.)
-4. Entre no [SINEF](https://sinef.fumec.br) normalmente.
+4. **Safari (macOS — gratuito, sem conta de desenvolvedor Apple):**
+   - **Via Userscripts (não reseta ao fechar o Safari):** rode `python3 tools/build.py` para gerar `dist/better-sinef-<versão>.user.js`, instale a extensão gratuita **Userscripts** na App Store do Mac, permita acesso a `sinef.fumec.br` e adicione o `.user.js`.
+   - **Extensão nativa (via Xcode):** rode `python3 tools/build.py --build-safari` (compila e registra `dist/safari-app/build/Release/Better Sinef.app`), ative **Desenvolvimento → Permitir Extensões Não Assinadas** no Safari e marque **Better Sinef** em **Safari → Ajustes → Extensões**.
+5. Entre no [SINEF](https://sinef.fumec.br) normalmente.
 
 **Celular:** ainda não. Está nos planos, para Android e iPhone.
 
@@ -91,8 +94,8 @@ better-sinef/
 python3 tools/build.py
 ```
 
-Isso cria `dist/better-sinef-<versão>-chrome.zip` e `-firefox.zip`, sem a pasta `dev/`
-e sem nenhuma permissão extra. Os textos para preencher as lojas estão em [`store/LISTING.md`](store/LISTING.md).
+Isso cria `dist/better-sinef-<versão>-chrome.zip`, `-firefox.zip`, `-safari.zip` e `.user.js`, sem a pasta `dev/`
+e sem nenhuma permissão extra. No macOS, `--safari-app` gera o projeto Xcode e `--build-safari` já compila e registra o app local. Os textos para preencher as lojas estão em [`store/LISTING.md`](store/LISTING.md).
 
 **Convenções:**
 

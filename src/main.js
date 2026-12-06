@@ -13,7 +13,10 @@
 (() => {
   'use strict';
 
+  if (window.top !== window) return;
   const H = document.documentElement;
+  if (H.dataset.bsInit || document.getElementById('bs-app')) return;
+  H.dataset.bsInit = '1';
   const OFF_KEY = 'bs-off';
   const THEME_KEY = 'bs-theme';
 
@@ -24,10 +27,27 @@
     { id: 'dark', label: 'Tema: escuro' },
   ];
   const getTheme = () => THEMES.find((t) => t.id === (localStorage.getItem(THEME_KEY) || '')) || THEMES[0];
+  const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+  const authSmMQ = matchMedia('(max-width: 860px)');
+  const syncThemeColor = () => {
+    const tc = document.querySelector('meta[name="theme-color"][data-bs-meta]');
+    if (!tc) return;
+    const id = H.dataset.bsTheme;
+    const dark = id === 'dark' || (!id && darkMQ.matches);
+    if (document.querySelector('.bs-auth')) {
+      tc.content = authSmMQ.matches ? '#002746' : (dark ? '#0B141C' : '#F5F8FA');
+      return;
+    }
+    tc.content = dark ? '#111D28' : '#FFFFFF';
+  };
+  const clearMeta = () => document.querySelectorAll('[data-bs-meta]').forEach((n) => n.remove());
   const applyTheme = (t) => {
     if (t.id) { H.dataset.bsTheme = t.id; localStorage.setItem(THEME_KEY, t.id); }
     else { delete H.dataset.bsTheme; localStorage.removeItem(THEME_KEY); }
+    syncThemeColor();
   };
+  darkMQ.addEventListener('change', syncThemeColor);
+  authSmMQ.addEventListener('change', syncThemeColor);
 
   // ---------- utilidades ----------
   const $ = (s, r = document) => r.querySelector(s);
@@ -147,14 +167,21 @@
   }
 
   // ---------- ícones (Lucide, ver icons.js) ----------
+  const ICON_CACHE = new Map();
+  const SVG_PARSER = new DOMParser();
   const icon = (name, cls) => {
-    const inner = BS_ICONS[name] || BS_ICONS.link;
-    const svg = new DOMParser().parseFromString(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>',
-      'image/svg+xml').documentElement;
+    const key = Object.hasOwn(BS_ICONS, name) ? name : 'link';
+    let base = ICON_CACHE.get(key);
+    if (!base) {
+      base = document.importNode(SVG_PARSER.parseFromString(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BS_ICONS[key] + '</svg>',
+        'image/svg+xml').documentElement, true);
+      ICON_CACHE.set(key, base);
+    }
+    const svg = base.cloneNode(true);
     svg.setAttribute('class', 'bs-i' + (cls ? ' ' + cls : ''));
-    return document.importNode(svg, true);
+    return svg;
   };
 
   // Ícone de cada tela, por palavra-chave do nome.
@@ -202,6 +229,7 @@
       b.title = t.label + ' (clique para trocar)';
     };
     b.addEventListener('click', () => { applyTheme(THEMES[(THEMES.indexOf(getTheme()) + 1) % THEMES.length]); paint(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) paint(); });
     paint();
     return b;
   }
@@ -251,7 +279,12 @@
     let openItem = null;
     let closeTimer = 0;
     const closeAll = () => {
-      if (openItem) { openItem.classList.remove('bs-open'); $('button', openItem).setAttribute('aria-expanded', 'false'); }
+      if (openItem) {
+        openItem.classList.remove('bs-open');
+        $('button', openItem).setAttribute('aria-expanded', 'false');
+        const panel = $('.bs-panel', openItem);
+        if (panel) panel.style.removeProperty('--bs-panel-x');
+      }
       openItem = null;
     };
     const open = (li) => {
@@ -261,6 +294,16 @@
       openItem = li;
       li.classList.add('bs-open');
       $('button', li).setAttribute('aria-expanded', 'true');
+      const panel = $('.bs-panel', li);
+      if (panel) {
+        panel.style.setProperty('--bs-panel-x', '0px');
+        const r = panel.getBoundingClientRect();
+        const pad = 16;
+        if (r.right > innerWidth - pad) {
+          const shift = Math.max(-(r.left - pad), innerWidth - pad - r.right);
+          panel.style.setProperty('--bs-panel-x', `${Math.round(shift)}px`);
+        }
+      }
     };
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
@@ -281,7 +324,9 @@
       li.addEventListener('mouseleave', () => { if (fine.matches) closeTimer = setTimeout(closeAll, 180); });
       return li;
     })));
-    document.addEventListener('click', (e) => { if (openItem && !openItem.contains(e.target)) closeAll(); });
+    // pointerdown funciona no iPadOS/iOS Safari onde click em áreas vazias não borbulha até document.
+    document.addEventListener('pointerdown', (e) => { if (openItem && !openItem.contains(e.target)) closeAll(); });
+    window.addEventListener('resize', closeAll);
 
     // --- gaveta (celular): mesma árvore em acordeão ---
     const drawerTree = el('div', { class: 'bs-drawer-tree' }, menu.map((it) => {
@@ -299,7 +344,16 @@
     const moduleLinks = (cls) => el('nav', { class: cls }, modules.filter((m) => !/sair/i.test(m.label)).map((m) =>
       el('a', { href: m.href, class: m.selected ? 'bs-on' : null }, m.label)));
     const logout = modules.find((m) => /sair/i.test(m.label));
-    const toggleDrawer = (force) => H.classList.toggle('bs-drawer-open', force);
+    let drawerFocus = null;
+    const toggleDrawer = (force) => {
+      const wasOpen = H.classList.contains('bs-drawer-open');
+      const isOpen = H.classList.toggle('bs-drawer-open', force);
+      if (!wasOpen && isOpen) drawerFocus = document.activeElement;
+      else if (wasOpen && !isOpen) {
+        if (drawerFocus?.isConnected && typeof drawerFocus.focus === 'function') drawerFocus.focus();
+        drawerFocus = null;
+      }
+    };
     const drawer = el('aside', { class: 'bs-drawer', 'aria-label': 'Menu' },
       el('div', { class: 'bs-drawer-top' },
         el('span', { class: 'bs-brand' }, el('b', {}, 'better'), 'sinef'),
@@ -316,6 +370,20 @@
       el('div', { class: 'bs-palette-box', role: 'dialog', 'aria-label': 'Buscar tela' },
         el('div', { class: 'bs-palette-field' }, icon('search'), input, el('kbd', {}, 'Esc')),
         list));
+    const setActive = (idx, scroll = true) => {
+      if (!shown.length) { active = 0; return; }
+      active = Math.max(0, Math.min(idx, shown.length - 1));
+      Array.from(list.children).forEach((li, i) => {
+        const on = i === active;
+        li.setAttribute('aria-selected', String(on));
+        const a = li.firstElementChild;
+        if (a) a.classList.toggle('bs-active', on);
+      });
+      if (scroll) {
+        const a = list.querySelector('.bs-active');
+        if (a) a.scrollIntoView({ block: 'nearest' });
+      }
+    };
     const render = () => {
       const words = norm(input.value).trim().split(/\s+/).filter(Boolean);
       shown = flat.filter((f) => words.every((w) => f.key.includes(w)));
@@ -323,7 +391,7 @@
       list.replaceChildren(...(shown.length ? shown.map((f, i) => el('li', { role: 'option', 'aria-selected': String(i === active) },
         el('a', {
           href: f.url, target: f.target || null, class: i === active ? 'bs-active' : null,
-          onmousemove() { if (active !== i) { active = i; render(); } },
+          onmousemove() { if (fine.matches && active !== i) setActive(i, false); },
         }, el('span', { class: 'bs-palette-ico' }, icon(iconNameFor(f.label))),
         el('span', { class: 'bs-palette-text' }, el('span', {}, f.label), f.trail ? el('small', {}, f.trail) : null)))) :
         [el('li', { class: 'bs-palette-empty' }, 'Nenhuma tela encontrada')]));
@@ -332,17 +400,25 @@
     };
     input.addEventListener('input', () => { active = 0; render(); });
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, shown.length - 1); render(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); render(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
       else if (e.key === 'Enter') { const a = list.querySelector('.bs-active'); if (a) a.click(); }
       else if (e.key === 'Escape') closePalette();
     });
+    let paletteFocus = null;
     function openPalette() {
+      paletteFocus = document.activeElement;
       closeAll(); toggleDrawer(false);
       palette.hidden = false; H.classList.add('bs-palette-open');
       input.value = ''; active = 0; render(); input.focus();
     }
-    function closePalette() { palette.hidden = true; H.classList.remove('bs-palette-open'); }
+    function closePalette() {
+      if (palette.hidden) return;
+      palette.hidden = true; H.classList.remove('bs-palette-open');
+      if (paletteFocus?.isConnected && typeof paletteFocus.focus === 'function') paletteFocus.focus();
+      paletteFocus = null;
+    }
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { closeAll(); toggleDrawer(false); closePalette(); } });
 
     document.addEventListener('keydown', (e) => {
       const typing = /^(input|textarea|select)$/i.test(e.target.tagName) || e.target.isContentEditable;
@@ -374,7 +450,7 @@
         nav,
         el('div', { class: 'bs-spacer' }),
         el('button', { class: 'bs-searchbtn', onclick: openPalette, 'aria-label': 'Buscar tela' },
-          icon('search'), el('span', {}, 'Buscar'), el('kbd', {}, 'Ctrl K')))));
+          icon('search'), el('span', {}, 'Buscar'), el('kbd', {}, /Mac/i.test(navigator.userAgentData?.platform || navigator.userAgent) ? '\u2318K' : 'Ctrl K')))));
 
     const main = el('main', { class: 'bs-main', id: 'bs-main' });
     const app = el('div', { id: 'bs-app' },
@@ -853,6 +929,7 @@
     user.setAttribute('placeholder', 'Ex.: 1A123456');
     user.setAttribute('autocapitalize', 'characters');
     userHidden.setAttribute('autocomplete', 'off');
+    userHidden.setAttribute('tabindex', '-1');
     userHidden.setAttribute('placeholder', 'Usuário oculto');
     pass.setAttribute('autocomplete', 'current-password');
 
@@ -976,17 +1053,34 @@
   const legacyMenu = document.getElementById('menu_modulos');
   const auth = authKind();
   if (localStorage.getItem(OFF_KEY) === '1') {
-    if ((legacyMenu || auth) && window.top === window) addReenableButton();
+    if ((legacyMenu || auth) && window.top === window) {
+      addReenableButton();
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && localStorage.getItem(OFF_KEY) !== '1') location.reload();
+      });
+    }
     return;
   }
+
+  // Ao voltar pelo bfcache do Safari (swipe-back), garante estado e tema atualizados.
+  const bindBfcache = () => window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    H.classList.remove('bs-loading');
+    if (localStorage.getItem(OFF_KEY) === '1') { location.reload(); return; }
+    applyTheme(getTheme());
+  });
+
   if (auth) {
+    bindBfcache();
     applyTheme(getTheme());
     try {
       buildAuth(auth);
       H.classList.add('bs-shell');
+      syncThemeColor();
     } catch (e) {
       console.error('[Better Sinef] falhou nesta página:', e);
       H.classList.remove('bs', 'bs-shell');
+      clearMeta();
     } finally {
       H.classList.remove('bs-loading');
     }
@@ -995,15 +1089,19 @@
   if (!legacyMenu) {
     // Login, popups e telas fora do layout padrão: deixa como está por enquanto.
     H.classList.remove('bs', 'bs-loading');
+    clearMeta();
     return;
   }
+  bindBfcache();
   applyTheme(getTheme());
   try {
     build();
     H.classList.add('bs-shell');
+    syncThemeColor();
   } catch (e) {
     console.error('[Better Sinef] falhou nesta página:', e);
     H.classList.remove('bs', 'bs-shell');
+    clearMeta();
     document.body.prepend(el('div', {
       style: 'background:#fee2e2;color:#7f1d1d;padding:8px 14px;font:13px system-ui,sans-serif',
     }, 'Better Sinef não conseguiu montar esta tela (veja o console). Você pode ',
