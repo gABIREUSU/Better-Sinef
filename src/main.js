@@ -609,9 +609,59 @@
           .filter((x) => x.value !== ''),
         total: ncells.length ? num(txt(ncells[ncells.length - 1])) : null,
         situacao: txt(tr.cells[5]),
+        labels: noteLabels,
       });
     }
     if (!items.length) return;
+
+    // ---- pontos: quanto falta pra 60 e como está o aproveitamento ----
+    // Quanto vale cada avaliação na FUMEC. Dois modelos:
+    //   presencial: Aval. 1 = 30, Aval. 2 = 20, Revisão = 10, Aval. 3 = 30, Ativ. Aut. = 10
+    //   online:     Atividades = 40, Prova = 60
+    // O "Ex. Esp." é recuperação e vale o mesmo que a prova (30 na presencial, 60 na online):
+    // não entra na conta do que foi distribuído. Colunas desconhecidas (ex.: Estágio)
+    // fazem a disciplina mostrar só quanto falta.
+    const PASS = 60;
+    const WEIGHTS = [[/^aval\.?\s*1/, 30], [/^aval\.?\s*2/, 20], [/^revis/, 10], [/^aval\.?\s*3/, 30], [/^ativ\.?\s*aut/, 10],
+      [/^atividades/, 40], [/^prova/, 60]];
+    const weightOf = (label) => { const w = WEIGHTS.find(([re]) => re.test(norm(label))); return w ? w[1] : null; };
+    const isExam = (label) => /^ex\.?\s*esp/.test(norm(label));
+    items.forEach((it) => {
+      const examMax = it.labels.some((l) => /^prova/.test(norm(l))) ? 60 : 30;
+      it.grades.forEach((g) => {
+        g.weight = weightOf(g.label);
+        g.num = num(g.value);
+        g.max = isExam(g.label) ? examMax : g.weight; // só para mostrar "/30" ao lado da nota
+      });
+    });
+
+    const goal = (it) => {
+      const graded = it.grades.filter((g) => g.num != null);
+      const total = it.total != null ? it.total : graded.reduce((acc, g) => acc + g.num, 0);
+      const applied = graded.some((g) => isExam(g.label)) ? 100
+        : Math.min(100, graded.reduce((acc, g) => acc + (g.weight || 0), 0));
+      const left = Math.max(0, PASS - total);
+      const remaining = 100 - applied;
+      const ratio = applied ? total / applied : null;
+      const st = stLevel(it.situacao);
+      const g = { total, applied, left, remaining, ratio };
+      if (st === 'ok' || total >= PASS) return { ...g, level: 'ok', icon: 'circle-check', title: 'Passou na média',
+        sub: total > PASS ? `${fmt(total - PASS)} ${total - PASS === 1 ? 'ponto' : 'pontos'} acima dos 60.` : 'Chegou nos 60 pontos.' };
+      if (st === 'bad') return { ...g, level: 'bad', icon: 'triangle-alert', title: 'Reprovado', sub: `Terminou com ${fmt(total)} pontos.` };
+      const title = `Faltam ${fmt(left)} ${left === 1 ? 'ponto' : 'pontos'} pra passar`;
+      if (!graded.length) return { ...g, level: 'info', icon: 'clock', title, sub: 'Nenhuma avaliação lançada ainda.' };
+      if (!applied || graded.some((g2) => !g2.weight && !isExam(g2.label))) {
+        return { ...g, level: 'info', icon: 'clock', title, sub: 'Esta disciplina tem outra distribuição de pontos, então o aproveitamento não é calculado.' };
+      }
+      const pct = Math.round(ratio * 100);
+      const aprov = `Aproveitamento de ${pct}% (${fmt(total)} de ${fmt(applied)} já distribuídos).`;
+      if (left > remaining) return { ...g, level: 'bad', icon: 'triangle-alert', title,
+        sub: `${aprov} Só restam ${fmt(remaining)} pontos: vai depender do exame especial.` };
+      const need = Math.round((left / remaining) * 100);
+      return { ...g, level: ratio >= 0.6 ? 'ok' : ratio >= 0.5 ? 'warn' : 'bad',
+        icon: ratio >= 0.6 ? 'circle-check' : 'triangle-alert', title,
+        sub: `${aprov} Precisa de ${need}% dos ${fmt(remaining)} pontos que ainda vão ser distribuídos.` };
+    };
 
     const risk = (it) => (it.max ? it.faltas / it.max : 0);
     const level = (r) => (r >= 1 ? 'bad' : r >= 0.75 ? 'warn' : 'ok');
@@ -619,25 +669,31 @@
 
     const cards = items.map((it) => {
       const r = risk(it);
-      const pct = Math.max(0, Math.min(100, it.total || 0));
+      const gl = goal(it);
+      it.goal = gl;
+      const pct = Math.max(0, Math.min(100, gl.total || 0));
       return el('article', { class: 'bs-card bs-disc' },
         el('header', { class: 'bs-disc-head' },
           el('h3', {}, it.name),
           el('span', { class: `bs-badge bs-${stLevel(it.situacao)}` }, it.situacao || '—')),
         el('div', { class: 'bs-meta' }, [it.turma && `Turma ${it.turma}`, it.ch && `${it.ch}h`].filter(Boolean).join(' · ')),
         el('div', { class: 'bs-stats' },
-          el('div', { class: 'bs-stat' },
-            el('div', { class: 'bs-stat-top' }, el('span', {}, 'Pontos'), el('b', {}, fmt(it.total), el('small', {}, ' /100'))),
-            el('div', { class: 'bs-bar' }, el('i', { style: `width:${pct}%` }))),
+          el('div', { class: `bs-stat bs-${gl.level}` },
+            el('div', { class: 'bs-stat-top' }, el('span', {}, 'Pontos'), el('b', {}, fmt(gl.total), el('small', {}, ' /100'))),
+            el('div', { class: 'bs-bar bs-bar-pass', title: 'A marca é a média: 60 pontos' }, el('i', { style: `width:${pct}%` }))),
           el('div', { class: `bs-stat bs-${level(r)}` },
             el('div', { class: 'bs-stat-top' }, el('span', {}, 'Faltas'),
               el('b', {}, fmt(it.faltas), el('small', {}, it.max != null ? ` /${fmt(it.max)}` : ''))),
             el('div', { class: 'bs-bar' }, el('i', { style: `width:${Math.min(100, r * 100)}%` })))),
+        el('div', { class: `bs-goal bs-${gl.level}` }, icon(gl.icon),
+          el('div', {}, el('b', {}, gl.title), el('span', {}, gl.sub))),
         it.grades.length
           ? el('ul', { class: 'bs-grades' }, it.grades.map((g) => el('li', {},
             el('span', {}, g.label),
-            g.link ? Object.assign(g.link.cloneNode(true), { title: 'Ver detalhe da nota' }) : el('b', {}, g.value))))
-          : el('p', { class: 'bs-muted' }, 'Nenhuma nota lançada ainda.'),
+            el('div', { class: 'bs-grade-v' },
+              g.link ? Object.assign(g.link.cloneNode(true), { title: 'Ver detalhe da nota' }) : el('b', {}, g.value),
+              g.max ? el('small', {}, `/${g.max}`) : null))))
+          : null, // o quadro de pontos já diz que não há nota lançada
         it.months.length
           ? el('details', { class: 'bs-months' }, el('summary', {}, 'Faltas por mês'),
             el('div', {}, it.months.map((m) => el('span', {}, `${m.m} `, el('b', {}, m.v)))))
@@ -646,10 +702,13 @@
     });
 
     const atRisk = items.filter((it) => risk(it) >= 0.75);
+    const lowPoints = items.filter((it) => /warn|bad/.test(it.goal.level));
     const summary = el('div', { class: 'bs-chips' },
       el('span', { class: 'bs-chip' }, `${items.length} disciplinas`),
       el('span', { class: 'bs-chip' }, `${items.reduce((s, it) => s + (it.faltas || 0), 0)} faltas no total`),
       atRisk.length ? el('span', { class: 'bs-chip bs-warn' }, icon('triangle-alert'), `${atRisk.length} perto do limite de faltas`) : null,
+      lowPoints.length ? el('span', { class: 'bs-chip bs-warn' }, icon('triangle-alert'),
+        `${lowPoints.length} ${lowPoints.length === 1 ? 'precisa' : 'precisam'} de atenção nos pontos`) : null,
     );
 
     const boxes = tables.map((t) => t.closest('.bs-scroll') || t);

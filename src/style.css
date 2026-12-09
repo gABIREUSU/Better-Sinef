@@ -684,6 +684,26 @@ html.bs .bs-grades li {
 html.bs .bs-grades li span { font-size: 11.5px; color: var(--bs-muted); }
 html.bs .bs-grades li :is(a, b) { font-size: 15px; font-weight: 700; color: var(--bs-text) !important; }
 html.bs .bs-grades li a:hover { color: var(--bs-accent) !important; text-decoration: none; }
+html.bs .bs-grade-v { display: flex; align-items: baseline; gap: 2px; }
+html.bs .bs-grade-v small { font-size: 11.5px; color: var(--bs-muted); font-weight: 500; }
+/* marca dos 60 pontos na barra de pontos */
+html.bs .bs-bar-pass { position: relative; }
+html.bs .bs-bar-pass::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 60%; width: 2px; margin-left: -1px;
+  background: var(--bs-text); opacity: .35;
+}
+/* quanto falta pra passar */
+html.bs .bs-goal {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 9px;
+  background: var(--bs-info-soft); color: var(--bs-info);
+}
+html.bs .bs-goal.bs-ok { background: var(--bs-ok-soft); color: var(--bs-ok); }
+html.bs .bs-goal.bs-warn { background: var(--bs-warn-soft); color: var(--bs-warn); }
+html.bs .bs-goal.bs-bad { background: var(--bs-bad-soft); color: var(--bs-bad); }
+html.bs .bs-goal > .bs-i { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+html.bs .bs-goal > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html.bs .bs-goal b { font-size: 14.5px; font-weight: 700; color: inherit; }
+html.bs .bs-goal span { font-size: 12.5px; line-height: 1.4; color: var(--bs-text); opacity: .8; overflow-wrap: anywhere; }
 html.bs .bs-months summary { cursor: pointer; font-size: 13px; color: var(--bs-muted); }
 html.bs .bs-months div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 html.bs .bs-months span { font-size: 12.5px; padding: 3px 8px; border-radius: 8px; background: var(--bs-surface-2); color: var(--bs-muted); }

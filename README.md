@@ -23,7 +23,7 @@ então tudo continua sendo processado pelo próprio SINEF, do mesmo jeito de sem
 | | |
 | --- | --- |
 | ![Notas e faltas](store/02-notas.png) | ![Menu por categorias](store/03-menu.png) |
-| **Notas e faltas em cartões**, com barra de pontos, alerta de faltas e as avaliações de cada disciplina. | **Menu por categorias no topo**, com todas as telas do SINEF agrupadas. |
+| **Notas e faltas em cartões**, com quanto falta pra passar, cores pelo aproveitamento, alerta de faltas e as avaliações de cada disciplina. | **Menu por categorias no topo**, com todas as telas do SINEF agrupadas. |
 | ![Busca com Ctrl+K](store/04-busca.png) | ![Versão para celular](store/05-mobile.png) |
 | **Busca de telas com Ctrl+K** (ou `/`): digite e aperte Enter. | **Responsivo de verdade**, com menu em gaveta e botões do tamanho do dedo. |
 
