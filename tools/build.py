@@ -7,13 +7,17 @@ Uso:
 Saída:
     dist/better-sinef-<versão>-chrome.zip    Chrome Web Store / Edge Add-ons
     dist/better-sinef-<versão>-firefox.zip   addons.mozilla.org
+    dist/better-sinef.user.js                userscript para celular (iPhone: app
+                                             Userscripts; Android: Firefox + Violentmonkey)
 
 O pacote não leva nada de desenvolvimento: saem a pasta dev/ (auto-reload),
 o service worker, as permissões (só o auto-reload usa) e o acesso público ao
 manifest.json. Só as fontes ficam expostas à página (o CSS precisa delas).
 """
+import base64
 import copy
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -65,6 +69,76 @@ def check(m: dict):
         assert (ROOT / f).is_file(), f"não encontrei {f}"
 
 
+REPO = "https://github.com/gABIREUSU/Better-Sinef"
+USERSCRIPT_URL = f"{REPO}/releases/latest/download/better-sinef.user.js"
+
+
+def userscript(dev: dict) -> str:
+    """Junta tudo num .user.js só, na mesma ordem do manifest:
+    CSS + alerts.js + early.js já no começo (document-start), icons.js + main.js
+    quando o HTML terminar de carregar (document_end). As fontes vão embutidas no
+    CSS, porque não existe chrome-extension:// fora da extensão."""
+    read = lambda f: (ROOT / f).read_text(encoding="utf-8")
+
+    css = read("src/style.css")
+    def font(m):
+        data = base64.b64encode((ROOT / "src/fonts" / m.group(1)).read_bytes()).decode()
+        return f'url("data:font/woff2;base64,{data}") format("woff2")'
+    css, n = re.subn(
+        r'url\("chrome-extension://__MSG_@@extension_id__/src/fonts/([\w.-]+)"\) format\("woff2"\),\s*'
+        r'url\("moz-extension://__MSG_@@extension_id__/src/fonts/\1"\) format\("woff2"\)', font, css)
+    assert n == 2, f"esperava 2 fontes no CSS, achei {n}"
+    assert "-extension://" not in css, "sobrou URL de extensão no CSS"
+
+    header = "\n".join([
+        "// ==UserScript==",
+        "// @name         Better Sinef",
+        f"// @namespace    {REPO}",
+        f"// @version      {dev['version']}",
+        f"// @description  {dev['description']}",
+        "// @author       gABIREUSU",
+        f"// @homepageURL  {REPO}",
+        f"// @supportURL   {REPO}/issues",
+        "// @match        https://sinef.fumec.br/*",
+        "// @run-at       document-start",
+        "// @inject-into  page",
+        "// @noframes",
+        "// @grant        none",
+        f"// @downloadURL  {USERSCRIPT_URL}",
+        f"// @updateURL    {USERSCRIPT_URL}",
+        "// @license      MIT",
+        "// ==/UserScript==",
+        "// Gerado por tools/build.py a partir de src/: não editar à mão.",
+        "// Ícones: Lucide (ISC). Fonte: Figtree (SIL OFL 1.1).",
+    ])
+    return f"""{header}
+
+(function () {{
+  'use strict';
+  if (window.__betterSinef) return; // instalado duas vezes (ex.: extensão + userscript)
+  window.__betterSinef = true;
+
+  // ---- style.css ----
+  const style = document.createElement('style');
+  style.id = 'bs-style';
+  style.textContent = {json.dumps(css, ensure_ascii=False)};
+  (document.head || document.documentElement).appendChild(style);
+
+  // ---- alerts.js ----
+{read("src/alerts.js")}
+  // ---- early.js ----
+{read("src/early.js")}
+  // ---- icons.js + main.js (depois do HTML) ----
+  function bsMain() {{
+{read("src/icons.js")}
+{read("src/main.js")}
+  }}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bsMain, {{ once: true }});
+  else bsMain();
+}})();
+"""
+
+
 def main():
     dev = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     DIST.mkdir(exist_ok=True)
@@ -77,6 +151,9 @@ def main():
             for f in INCLUDE:
                 z.write(ROOT / f, f)
         print(f"{out.relative_to(ROOT)}  ({out.stat().st_size // 1024} KB)")
+    out = DIST / "better-sinef.user.js"
+    out.write_text(userscript(dev), encoding="utf-8")
+    print(f"{out.relative_to(ROOT)}  ({out.stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

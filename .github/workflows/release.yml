@@ -1,5 +1,6 @@
-# Ao criar uma tag vX.Y.Z, gera os pacotes e publica uma release no GitHub com os .zip.
-#   git tag v0.3.0 && git push origin v0.3.0
+# Ao criar uma tag vX.Y.Z, gera os pacotes e publica uma release no GitHub com os .zip
+# e o userscript (o link "latest/download/better-sinef.user.js" passa a apontar pra ele).
+#   git tag v0.4.0 && git push origin v0.4.0
 name: Release
 
 on:
@@ -26,4 +27,4 @@ jobs:
       - name: Publica a release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" dist/*.zip --title "Better Sinef ${GITHUB_REF_NAME}" --generate-notes
+        run: gh release create "${GITHUB_REF_NAME}" dist/*.zip dist/better-sinef.user.js --title "Better Sinef ${GITHUB_REF_NAME}" --generate-notes

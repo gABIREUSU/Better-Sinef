@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Better Sinef",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Interface nova, responsiva e com tema escuro para o SINEF da FUMEC. Projeto não oficial: só muda o visual.",
   "homepage_url": "https://github.com/gABIREUSU/Better-Sinef",
   "icons": {

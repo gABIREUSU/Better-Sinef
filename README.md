@@ -25,7 +25,7 @@ então tudo continua sendo processado pelo próprio SINEF, do mesmo jeito de sem
 | ![Notas e faltas](store/02-notas.png) | ![Menu por categorias](store/03-menu.png) |
 | **Notas e faltas em cartões**, com quanto falta pra passar, cores pelo aproveitamento, alerta de faltas e as avaliações de cada disciplina. | **Menu por categorias no topo**, com todas as telas do SINEF agrupadas. |
 | ![Busca com Ctrl+K](store/04-busca.png) | ![Versão para celular](store/05-mobile.png) |
-| **Busca de telas com Ctrl+K** (ou `/`): digite e aperte Enter. | **Responsivo de verdade**, com menu em gaveta e botões do tamanho do dedo. |
+| **Busca de telas com Ctrl+K** (ou `/`): digite e aperte Enter. | **Responsivo de verdade**, com menu em gaveta e botões do tamanho do dedo. Funciona no iPhone e no Android. |
 
 E também:
 
@@ -46,7 +46,25 @@ Por enquanto a extensão não está nas lojas. Para instalar pelo código:
    e escolha o `manifest.json`. (No Firefox ela some quando o navegador fecha.)
 4. Entre no [SINEF](https://sinef.fumec.br) normalmente.
 
-**Celular:** ainda não. Está nos planos, para Android e iPhone.
+### Celular (iPhone e Android)
+
+No celular a extensão vira um **userscript**: o mesmo código, num arquivo só, rodado por um app gratuito.
+
+**iPhone / iPad**
+
+1. Instale o app [**Userscripts**](https://apps.apple.com/app/userscripts/id1463298887) (gratuito, código aberto).
+2. Abra o app uma vez e escolha uma pasta para os scripts (pode ser a sugerida).
+3. Em **Ajustes → Apps → Safari → Extensões → Userscripts**, ative e permita em `sinef.fumec.br`.
+4. No Safari, abra [`better-sinef.user.js`](https://github.com/gABIREUSU/Better-Sinef/releases/latest/download/better-sinef.user.js),
+   toque no ícone de extensões (**ᴀA** ou o quebra-cabeça) → **Userscripts** → **Instalar**.
+
+**Android**
+
+1. Instale o **Firefox** (Play Store).
+2. No Firefox, em **Extensões**, instale o **Violentmonkey** (ou o Tampermonkey).
+3. Abra [`better-sinef.user.js`](https://github.com/gABIREUSU/Better-Sinef/releases/latest/download/better-sinef.user.js) e toque em **Instalar**.
+
+Depois é só entrar no SINEF normalmente pelo Safari / Firefox. O app avisa quando sair versão nova.
 
 ## Como funciona
 
@@ -91,7 +109,7 @@ better-sinef/
 python3 tools/build.py
 ```
 
-Isso cria `dist/better-sinef-<versão>-chrome.zip` e `-firefox.zip`, sem a pasta `dev/`
+Isso cria `dist/better-sinef-<versão>-chrome.zip`, `-firefox.zip` e o `better-sinef.user.js` (celular), sem a pasta `dev/`
 e sem nenhuma permissão extra. Os textos para preencher as lojas estão em [`store/LISTING.md`](store/LISTING.md).
 
 **Convenções:**

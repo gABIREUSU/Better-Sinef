@@ -901,3 +901,8 @@ html.bs .bs-auth-help-group li b { font-weight: 700 !important; color: var(--bs-
 html.bs .bs-aviso u { text-decoration: none !important; }
 html.bs .bs-aviso u b, html.bs .bs-aviso b u { display: inline-block; margin-bottom: 4px; font-size: 15px; font-weight: 700; color: var(--bs-text) !important; }
 
+/* ------------------------------------- celular: campos com 16px (abaixo disso o iPhone dá zoom ao tocar) */
+@media (pointer: coarse) {
+  html.bs .bs-main :is(input:not([type]), input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="date"], input[type="file"], select, textarea),
+  html.bs .bs-palette-input { font-size: 16px !important; }
+}
