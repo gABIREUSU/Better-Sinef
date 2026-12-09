@@ -541,14 +541,28 @@ html.bs #divhelp:not(:empty) {
 }
 html.bs #divhelp img[src*="sair"] { cursor: pointer; float: right; }
 
-/* "Carregando..." */
+/* "Carregando..." (o SINEF mostra a cada requisição em segundo plano).
+   Só aparece se demorar mais de meio segundo: requisições rápidas, como a que
+   busca o aviso logo depois do login, não piscam nada na tela. A animação
+   recomeça sempre que o SINEF troca o display, então o atraso vale a cada vez. */
 html.bs #loadmsg {
-  position: fixed !important; top: calc(var(--bs-header-h) + 10px) !important; left: 50% !important;
+  position: fixed !important; top: calc(var(--bs-header-h) + 12px) !important; left: 50% !important;
   transform: translateX(-50%); z-index: 300;
-  background: var(--bs-text) !important; color: var(--bs-bg) !important;
-  padding: 8px 16px !important; border-radius: 999px; font: 600 13px var(--bs-font) !important;
-  border: 0 !important; box-shadow: var(--bs-shadow);
+  display: none; align-items: center; gap: 8px;
+  background: var(--bs-surface) !important; color: var(--bs-muted) !important;
+  padding: 7px 14px 7px 12px !important; border-radius: 999px; font: 600 13px var(--bs-font) !important;
+  border: 1px solid var(--bs-border) !important; box-shadow: 0 6px 20px rgba(0, 20, 38, .15);
+  width: auto !important; height: auto !important; margin: 0 !important;
+  animation: bs-loadmsg-in .2s ease .5s both;
 }
+html.bs #loadmsg[style*="block"] { display: inline-flex !important; }
+html.bs #loadmsg::before {
+  content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%;
+  border: 2px solid var(--bs-accent-soft); border-top-color: var(--bs-accent);
+  animation: bs-spin .8s linear infinite;
+}
+html.bs #loadmsg span { color: inherit !important; font: inherit !important; background: none !important; padding: 0 !important; margin: 0 !important; border: 0 !important; position: static !important; }
+@keyframes bs-loadmsg-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* calendário (#fc) */
 html.bs #fc {
@@ -867,19 +881,3 @@ html.bs .bs-auth-help-group li b { font-weight: 700 !important; color: var(--bs-
 html.bs .bs-aviso u { text-decoration: none !important; }
 html.bs .bs-aviso u b, html.bs .bs-aviso b u { display: inline-block; margin-bottom: 4px; font-size: 15px; font-weight: 700; color: var(--bs-text) !important; }
 
-/* ------------------------------------- avisos que o SINEF dava em alert() no login */
-html.bs .bs-notice {
-  display: flex; align-items: flex-start; gap: 12px; margin: 0 0 24px; padding: 14px 16px;
-  border: 1px solid var(--bs-border); border-left: 4px solid var(--bs-accent); border-radius: var(--bs-radius);
-  background: var(--bs-surface); box-shadow: var(--bs-shadow);
-}
-html.bs .bs-notice > .bs-i { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--bs-accent); }
-html.bs .bs-notice-text { flex: 1; min-width: 0; font-size: 14.5px; color: var(--bs-text); }
-html.bs .bs-notice-text b { display: block; margin-bottom: 2px; font-weight: 700; }
-html.bs .bs-notice-text p { margin: 0 !important; white-space: pre-line; overflow-wrap: anywhere; }
-html.bs .bs-notice-x {
-  flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin: -4px -6px 0 0;
-  border: 0; border-radius: 6px; background: transparent; color: var(--bs-muted); cursor: pointer;
-}
-html.bs .bs-notice-x:hover { background: var(--bs-surface-2); color: var(--bs-text); }
-html.bs .bs-notice-x .bs-i { width: 17px; height: 17px; }

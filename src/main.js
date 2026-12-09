@@ -770,19 +770,6 @@
     }
     main.append(head);
 
-    // Avisos que o SINEF mostrou em alert() durante o login (ver login-alert.js)
-    let pending = [];
-    try { pending = JSON.parse(sessionStorage.getItem('bs-pending-alerts') || '[]'); } catch (e) { /* ignora */ }
-    sessionStorage.removeItem('bs-pending-alerts');
-    pending = pending.map((m) => m.trim()).filter((m, i, a) => m && a.indexOf(m) === i);
-    if (pending.length) {
-      const note = el('div', { class: 'bs-notice', role: 'status', 'data-bsui': '' },
-        icon('megaphone'),
-        el('div', { class: 'bs-notice-text' }, el('b', {}, 'Aviso do SINEF'), pending.map((m) => el('p', {}, m))),
-        el('button', { type: 'button', class: 'bs-notice-x', title: 'Fechar', 'aria-label': 'Fechar', onclick() { note.remove(); } }, icon('x')));
-      main.append(note);
-    }
-
     // Mensagens do servidor (erros de validação, confirmações...)
     const aviso = document.getElementById('aviso');
     if (aviso) main.append(aviso);

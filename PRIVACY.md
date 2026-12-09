@@ -26,7 +26,7 @@ No armazenamento local do próprio site (`localStorage` de sinef.fumec.br), a ex
 - se a interface nova está ligada ou desligada;
 - o nome exibido na saudação, para aparecer também nas telas em que o SINEF não mostra o nome.
 
-Na sessão atual (`sessionStorage`), ela lembra quais avisos você já fechou.
+Na sessão atual (`sessionStorage`), ela lembra quais avisos você já fechou e guarda por até 1 minuto as mensagens de aviso do SINEF, só para mostrá-las na tela seguinte.
 Esses dados não saem do seu computador. Para apagá-los, limpe os dados do site sinef.fumec.br
 no navegador ou remova a extensão.
 
